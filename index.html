@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>CAD/CAM 圖鑑</title>
+<meta name="claude:search" content="電腦輔助設計與製造圖鑑第一批 24 條，供建築、室內與工業設計教學使用。涵蓋曲面、建模、檔案、雷切、CNC、3D 列印、組裝與誤差。讀者從目錄進入條目，拖動參數看結果，並查看常見錯誤與三系用法。三支機台動畫。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="machines.css">
+<style>
+/* 版型與色票沿用 Grasshopper 2 電池圖鑑；圖中的紅色只標示切除、錯誤與光束 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16191d);--ink:light-dark(#212529,#e9ecef);--soft:light-dark(#495057,#adb5bd);--line:light-dark(#dee2e6,#2c333b);--ls:light-dark(#ced4da,#3a424b);--pan:light-dark(#f8f9fa,#1b2026);--stage:light-dark(#f1f3f5,#21262c);--c:light-dark(#0c8599,#22b8cf);--cs:light-dark(#e3fafc,#0e2a30);--ct:light-dark(#0b7285,#3bc9db);--edge:light-dark(#77787d,#8d8e93);--red:light-dark(#e5484d,#ff7b7b);--blue:light-dark(#5f7396,#93a8cf);--sheet:light-dark(#dededa,#b5b5b0);--plate:light-dark(#fff,#2a2b2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,figure,dl,dd{margin:0}a{color:var(--ct);text-underline-offset:3px}button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:inherit;fill:currentColor}
+#ai{padding:8px 24px;background:light-dark(#fff3bf,#4a3b00);color:light-dark(#5c3c00,#ffec99);font-size:14px;font-weight:600}
+#hd{padding:14px 20px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center;border-bottom:1px solid var(--line)}
+h1{font-size:26px;line-height:1.15;font-weight:800}#hd p{margin-top:2px;font-size:14px;color:var(--soft)}
+#q{grid-column:1/-1;width:100%;height:46px;border:1px solid var(--ls);border-radius:4px;padding:0 14px;background:var(--pan);font-size:16px}#q::placeholder{color:var(--soft);opacity:1}
+#tabs{grid-column:1/-1;display:flex;overflow-x:auto;margin:0 -20px;scrollbar-width:none}#tabs a{flex:1 0 auto;min-height:54px;display:grid;align-content:center;text-align:center;border-bottom:3px solid transparent;color:var(--soft);padding:4px 12px;font-weight:700;line-height:1.2;text-decoration:none}#tabs small{display:block;font-size:13px;font-weight:400}#tabs a:hover{background:var(--pan)}#tabs a[aria-current]{color:var(--ct);border-color:var(--c)}#tabs a:focus-visible{outline-offset:-4px}
+.btn,.act,.play button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--ls);border-radius:4px;background:var(--pan);color:var(--ink);text-decoration:none;white-space:nowrap}.btn:hover,.act:hover,.play button:hover{background:var(--stage)}
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr)}
+aside{border-inline-end:1px solid var(--line);position:sticky;top:0;height:100vh;overflow-y:auto;padding:8px 8px 40px}
+aside h3{font-size:15px;margin:14px 8px 4px}aside a{display:block;padding:5px 12px;min-height:44px;border-radius:6px;text-decoration:none;color:var(--ink);line-height:1.3}aside small{display:block;font-size:13px;color:var(--soft)}aside a:hover{background:var(--pan)}aside a[aria-current],aside a[aria-current] small{color:var(--ct)}aside a[aria-current]{background:var(--cs);box-shadow:inset 3px 0 var(--c)}
+#cnt{padding:14px 20px;font-size:15px;border-bottom:1px solid var(--line)}
+#tocg h2{font-size:21px;line-height:1.3;margin:26px 20px 0;padding-bottom:6px;color:var(--ct)}#tocg h2 small{margin-inline-start:10px;font-size:13px;font-weight:400;color:var(--soft)}
+.ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));column-gap:28px;padding:0 20px 8px}
+.ig a{display:grid;grid-template-columns:148px 1fr;gap:16px;align-items:center;padding:10px 0;min-height:124px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.ig a:hover{background:var(--pan)}.ig b{display:block;font-size:17px;line-height:1.3}.ig small{display:block;font-size:13px;color:var(--soft)}.ig span span{display:block;font-size:15px;line-height:1.55;margin-top:3px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;padding:8px 20px;border-bottom:1px solid var(--line)}.nav :first-child{margin-inline-end:auto}
+.band{padding:24px}.in{max-width:1040px}
+.ch{font-weight:700;color:var(--ct)}h2{font-size:26px;line-height:1.3;font-weight:800;text-wrap:balance}.head h2 span{display:block;font-size:14px;font-weight:400;color:var(--soft)}.head>p{font-size:19px;line-height:1.75;max-width:38em;margin-top:8px}
+h3{font-size:17px;font-weight:700;line-height:1.4;margin-bottom:8px}
+figcaption{font-size:14px;color:var(--soft);line-height:1.6;margin-top:8px}
+article{scroll-margin-top:9999px}.stage{background:var(--stage);border-block:1px solid var(--line)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.figs figure>svg,.hero>.scroll,.trio .tc,.trio button,.strip figure>svg{background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.hero{margin:0 0 24px}.hero>.scroll{padding:12px;overflow-x:auto}.hero svg{min-width:560px;max-width:860px;margin:auto}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:20px}.ctl>*,.play{background:light-dark(#d9ebee,#17343b);border:0;border-radius:6px;padding:8px 14px;margin:0}
+label{display:block;font-weight:500}label output{float:right;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--c);display:block}legend{float:left;width:100%;padding:0;font-weight:500}
+fieldset{border:0;padding:0;margin:0}fieldset label{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-right:20px}input[type=radio]{width:20px;height:20px;accent-color:var(--c)}
+.play{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:12px}.play button{min-width:76px;font-weight:700}.play label{display:flex;align-items:center;gap:12px;flex:1 1 220px}.play input{flex:1}.play fieldset{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;flex-basis:100%}.play legend{width:auto;font-weight:700}.play fieldset label,.play fieldset input{flex:none}.play output{font-variant-numeric:tabular-nums;min-width:14em}
+.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px;margin-top:20px;border-top:1px solid var(--ls);padding-top:14px}.read dt{font-size:14px;color:var(--soft)}.read dd{font-size:22px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.say{margin-top:14px;font-weight:600;font-size:17px;max-width:44em}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:32px}.trio .tc,.trio button{padding:14px;text-align:left}.trio button:hover{border-color:var(--c);background:var(--cs)}.trio b{display:block;font-size:17px}.trio span{font-size:14px;color:var(--soft);line-height:1.6;display:block}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}ul{padding-left:1.3em}li{margin-bottom:8px}.use dt{font-weight:700}.use dd{margin-bottom:10px}
+.foot{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;font-size:15px}details summary{cursor:pointer;font-weight:700;min-height:44px}
+.strip{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 40px;align-items:center;margin-bottom:32px}.strip textarea{width:100%;height:90px;margin-top:10px;font:13px/1.4 monospace;background:var(--pan);color:inherit;border:1px solid var(--line)}
+#ft{background:var(--pan);border-top:1px solid var(--line);color:var(--soft);padding:20px 24px;font-size:14px}#ft p{margin:0 0 6px;max-width:60em}
+#up{position:fixed;right:16px;bottom:16px;z-index:5;width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:light-dark(#0b7285,#0c8599);color:#fff;box-shadow:0 2px 8px #0005}#up svg{width:22px}
+.cover{display:none}
+@media(max-width:1100px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{display:none}}
+@media(max-width:820px){.foot,.strip{grid-template-columns:minmax(0,1fr)}.read{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.band{padding:20px 16px}.figs,.trio,.cols{grid-template-columns:minmax(0,1fr)}.trio .tc,.trio button{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center}.ig a{grid-template-columns:116px 1fr}.nav .btn{padding:0 12px}}
+@page{size:A4;margin:11mm}
+@media print{:root,:root[data-theme]{color-scheme:light!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{font-size:9.5pt;line-height:1.5}.band{padding:0}.cover{padding:10mm}.cover,article{break-after:page}.stage{padding:4mm;margin-block:3mm}
+.head{display:grid;gap:3mm 10mm;align-items:end}.head,.cover .in{grid-template-columns:5fr 7fr}.head{margin-bottom:3mm}h1{font-size:26pt}h2{font-size:22pt}h2 span,.head p,.say{font-size:10.5pt}h3{font-size:11.5pt;margin-bottom:3px}
+.figs{grid-template-columns:1fr 1fr;gap:5mm}.figs svg{max-height:66mm}.ctl{grid-template-columns:repeat(3,1fr);margin-top:2mm}input,label:has([type=radio]:not(:checked)),.act,.strip textarea,summary{display:none!important}.read{grid-template-columns:repeat(4,1fr);margin-top:2mm;padding-top:2mm}.read dd{font-size:13pt}
+.trio{grid-template-columns:repeat(3,1fr);gap:4mm;margin-bottom:4mm}.trio .tc,.trio button{display:block;padding:2mm}.trio svg{max-height:30mm}.trio b{font-size:10pt}.trio span,figcaption,.read dt,.foot{font-size:8.5pt}
+.cols{grid-template-columns:repeat(3,1fr);gap:5mm}li{margin-bottom:3px}.use dd{margin-bottom:3px}.foot{grid-template-columns:1fr 1fr;margin-top:3mm;padding-top:2mm}.strip{grid-template-columns:7fr 5fr;gap:5mm;margin-bottom:3mm}
+main>article[hidden],#toc[hidden],#tocg [hidden]{display:block!important}.cover{display:block;break-after:avoid!important}#ai,#hd,aside,.nav,.play,#ft,#up,#cnt,.ig svg{display:none!important}.wrap{display:block}.in{max-width:none}.stage{border:0}.figs figure>svg,.hero>.scroll,.strip figure>svg{border:0;background:none;padding:0}.ctl>*{background:none;padding:0}.head h2 span{font-size:10.5pt}.head>p{margin:0}.ch{font-size:10pt}.cover{break-after:auto!important;padding:6mm}#toc{break-after:page;padding-top:6mm}#tocg{columns:3;column-gap:6mm}#tocg section{break-inside:avoid;margin-bottom:3mm}#tocg h2{font-size:12pt;margin:0}#tocg h2 small{font-size:7.5pt;margin-left:2mm}.ig{display:block;padding:0}.ig a{display:block;padding:1.2mm 0;min-height:0}.ig b{font-size:9pt}.ig small{display:none}.ig span span{font-size:7.5pt;margin:0;line-height:1.35}
+.hero{margin-bottom:2mm}.hero svg{min-width:0;width:auto;max-width:100%;max-height:56mm;margin:auto}.hs{zoom:.95}#layer .hero svg{max-height:47mm}#layer .figs svg{max-height:35mm!important}fieldset{display:flex;gap:4mm;align-items:baseline}fieldset label{min-height:0;font-weight:700}legend{float:left}.hero figcaption{text-align:center}.hs .figs svg{max-height:38mm}.hs .trio svg{max-height:15mm}.hs .cols,.hs li{line-height:1.4}.figs svg{max-height:58mm}
+.cover .in{display:grid;gap:8mm;align-items:center}.cover p{margin-top:4mm}.cover svg{min-width:0}.cover figure{order:0}article:last-child{break-after:auto}.figs svg,.trio svg{width:auto;max-width:100%;margin:auto}#joint .figs svg{max-height:40mm}#joint .trio svg{max-height:20mm}#joint .strip{grid-template-columns:5fr 7fr}#joint .stage p:last-child{display:none}#joint .cols,#joint li{line-height:1.42}}
+</style></head><body>
+
+<p id="ai" role="note">本站內容由 AI 協助編寫，可能有錯。板材、切縫、樹脂與機台數值都是常見值，尚未在實機驗證，授課與操作前請以校內設備的規定和實測為準。</p>
+<header id="hd"><div><h1>CAD/CAM 圖鑑</h1><p>24 條，每條都有可操作的圖例。給建築、室內設計與工業設計的學生。更新日期 2026-12-23</p></div>
+<a class="btn" id="pdf" href="cadcam-atlas.pdf">下載 PDF</a>
+<input id="q" type="search" placeholder="搜尋條目、英文名稱、問題或軟體" aria-label="搜尋條目" autocomplete="off">
+<nav id="tabs" aria-label="分類"></nav></header>
+<section class="cover"><div class="in"><div><h1>CAD/CAM 圖鑑</h1><p>給建築、室內設計與工業設計的學生：設計時選的形狀，會在製造時變成什麼後果。</p><p>本站內容由 AI 協助編寫，可能有錯。板材、切縫、樹脂與機台數值都是常見值，尚未在實機驗證，授課與操作前請以校內設備的規定和實測為準。</p></div><figure><div id="cv"></div><figcaption>FDM 列印機，外罩已移除。線材由料盤進入擠出機，在噴嘴熔化後逐層堆疊。</figcaption></figure></div></section>
+<div class="wrap"><aside aria-label="條目清單" id="list"></aside><div>
+<section id="toc" aria-label="總清單"><p id="cnt" aria-live="polite"></p><div id="tocg"></div></section>
+<nav class="nav" id="nav" aria-label="換條目" hidden><a class="btn" href="#all">回總清單</a><a class="btn" id="pv">上一條</a><a class="btn" id="nx">下一條</a></nav>
+<main>
+<article id="curvature">
+<div class="band"><div class="in head"><div><p class="ch">形狀的語言</p><h2>高斯曲率與可展性<span>Gaussian curvature and developability</span></h2></div>
+<p>曲面上一點的高斯曲率，是兩個主曲率的乘積。處處為零的曲面才能不拉伸、不壓縮地攤成平面，稱為可展曲面。用紙、薄板或合板包覆形狀之前，先看它。</p></div></div>
+<div class="stage band"><div class="in">
+<div class="figs"><figure><svg id="c3d" viewBox="0 0 420 330" role="img" aria-label="半徑 100 mm 的曲面圓片，分成 12 片"></svg><figcaption>曲面上半徑 100 mm 的圓片，沿表面量測，分成 12 片。</figcaption></figure>
+<figure><svg id="cflat" viewBox="0 0 420 330" role="img" aria-label="12 片攤平後的結果"></svg><figcaption>同樣 12 片攤到平面上。露出縫隙表示材料不夠，深色重疊表示材料太多。</figcaption></figure></div>
+<div class="ctl"><label for="ka">第一方向彎曲<output id="kao"></output><input type="range" id="ka" min="-1.2" max="1.2" step="0.1" value="-1"></label>
+<label for="kb">第二方向彎曲<output id="kbo"></output><input type="range" id="kb" min="-1.2" max="1.2" step="0.1" value="-0.8"></label>
+<label for="yaw">轉動視角<output id="yawo"></output><input type="range" id="yaw" min="0" max="180" step="5" value="35"></label></div>
+<dl class="read"><div><dt>中心高斯曲率</dt><dd id="cK"></dd></div><div><dt>平面圓周</dt><dd>628 mm</dd></div><div><dt>曲面圓周</dt><dd id="cC"></dd></div><div><dt>攤平誤差</dt><dd id="cE"></dd></div></dl>
+<p class="say" id="cS" aria-live="polite"></p></div></div>
+<div class="band"><div class="in">
+<div class="trio" id="ctrio"></div>
+<div class="cols"><section><h3>判斷依據</h3><ul><li><b>K &gt; 0</b>：同側彎，如球面。攤平後邊緣不足而裂開。</li><li><b>K = 0</b>：至少一個方向是直的，如圓柱、圓錐。可直接展開。</li><li><b>K &lt; 0</b>：反向彎，如馬鞍。攤平後邊緣過多而起皺。</li><li>誤差大致隨「曲率 × 半徑平方」增加：分片寬度減半，每片的誤差約剩四分之一。</li></ul></section>
+<section><h3>常見錯誤</h3><ul><li><b>把直紋面當成可展面。</b>雙曲拋物面可由直線構成，但 K 小於零，仍然攤不平。</li><li><b>以為三角網格能展開就沒有誤差。</b>每個三角形是平的，誤差轉移到轉折與接縫。</li><li><b>只看能否展開，不看材料。</b>K 為零仍受最小彎曲半徑限制，厚板會先裂。</li></ul></section>
+<section><h3>三系怎麼用</h3><dl class="use"><dt>工業設計</dt><dd>紙或 PP 燈罩：雙曲造型改成多片可展面，接縫成為外觀的一部分。</dd><dt>室內設計</dt><dd>彎曲隔屏與包覆：優先用單向彎曲，合板才能順著彎。</dd><dt>建築</dt><dd>自由曲面表皮：分割越細越貼近原形，但編號、接頭與工時一起增加。</dd></dl></section></div>
+<div class="foot"><div><b>可用工具</b>　Rhino：CurvatureAnalysis 檢查、UnrollSrf 展開可展面、Squish 近似攤平雙曲面。Blender：Export Paper Model 附加元件可展開網格。</div>
+<div><b>往後連到</b>　<span class="lk">曲面分割、曲面展開、切縫彎曲、誤差累積</span></div>
+<details><summary>課堂提問：球面切成 24 片，縫隙會消失嗎？</summary>不會。每條縫變窄，但所有縫的總長差不變，因為圓周差只由曲面決定。分片的好處是讓每一片的變形小到材料能吸收。</details></div></div></div>
+</article>
+
+<article id="layer" class="hs">
+<div class="band"><div class="in head"><div><p class="ch">加法製造</p><h2>切層與層高<span>Slicing and layer height</span></h2></div>
+<p>列印前，模型會先被切成一層層等厚的平板，斜面因此變成階梯。階梯明不明顯，取決於層高，也取決於表面有多平緩。</p></div></div>
+<div class="stage band"><div class="in">
+<figure class="hero"><div class="scroll" data-m="hotend"></div><figcaption>熱端剖面，正在列印 1.6 mm 高的薄牆。拖動下方的層高：層越薄，同樣高度要來回越多趟。噴嘴孔與層高同比例；線材粗細與動作快慢經過調整，方便觀看。</figcaption></figure>
+<div class="figs"><figure><svg id="ldome" viewBox="0 0 420 330" role="img" aria-label="直徑 40 mm 半球的切層剖面"></svg><figcaption>直徑 40 mm 半球的剖面，層數按實際比例。越紅的地方，階差越高。</figcaption></figure>
+<figure><svg id="lzoom" viewBox="0 0 420 330" role="img" aria-label="所選位置的表面放大圖"></svg><figcaption>圓圈處的放大圖，寬度為實際 1.6 mm。紅色是模型有、成品卻缺少的部分。</figcaption></figure></div>
+<div class="ctl"><fieldset><legend>製程</legend><label for="pf"><input type="radio" name="proc" id="pf" checked>FDM，0.4 mm 噴嘴</label><label for="ps"><input type="radio" name="proc" id="ps">光固化</label></fieldset>
+<label for="lh">層高<output id="lho"></output><input type="range" id="lh" min="0.025" max="0.4" step="0.005" value="0.2"></label>
+<label for="la">表面與水平面的夾角<output id="lao"></output><input type="range" id="la" min="10" max="90" step="1" value="25"></label></div>
+<dl class="read"><div><dt>階差高度</dt><dd id="lC"></dd></div><div><dt>階梯寬度</dt><dd id="lW"></dd></div><div><dt>總層數</dt><dd id="lN"></dd></div><div><dt>層數，相對 0.2 mm</dt><dd id="lT"></dd></div></dl>
+<p class="say" id="lS" aria-live="polite"></p></div></div>
+<div class="band"><div class="in">
+<div class="trio" id="ltrio"></div>
+<div class="cols"><section><h3>關鍵數值</h3><ul><li><b>階差高度 = 層高 × cos 夾角。</b>垂直牆為零，越接近水平越明顯。</li><li>FDM 用 0.4 mm 噴嘴時，常用 0.1–0.3 mm，經驗上限約為噴嘴直徑的八成。</li><li>光固化常用 0.025–0.1 mm，許多樹脂以 0.05 mm 為預設。</li><li>實際範圍依機型、材料與廠商設定檔為準。</li></ul></section>
+<section><h3>常見錯誤</h3><ul><li><b>全件都用最小層高。</b>垂直面幾乎看不出差別，列印時間卻成倍增加。</li><li><b>把大面積緩坡朝上。</b>先試著轉方向，再考慮降低層高。</li><li><b>期待層高改善水平細節。</b>水平方向的精細度主要由噴嘴線寬或光固化像素決定。</li></ul></section>
+<section><h3>三系怎麼用</h3><dl class="use"><dt>工業設計</dt><dd>燈罩頂部最平緩，也最容易出現階梯；可只在這段使用較小層高。</dd><dt>室內設計</dt><dd>要打磨塗裝的單元樣品，可用較大層高，把時間留給後處理。</dd><dt>建築</dt><dd>1:200 地形模型上，0.2 mm 層高等於實際 4 cm，階梯會像等高線，可刻意保留或消除。</dd></dl></section></div>
+<div class="foot"><div><b>可用工具</b>　OrcaSlicer、PrusaSlicer 的可變層高，Cura 的適應性層高：緩坡切薄、陡坡切厚。</div>
+<div><b>前後連到</b>　<span class="lk">曲面轉網格的精度、列印方向與強度、懸空與支撐</span></div>
+<details><summary>課堂提問：把半球側放，階梯會消失嗎？</summary>不會，只會移到別處。球面一定有某處接近水平；側放是把最明顯的階梯移到較不重要的位置，同時可能增加支撐。</details></div></div></div>
+</article>
+
+<article id="joint">
+<div class="band"><div class="in head"><div><p class="ch">成形與組裝</p><h2>板材接榫<span>Sheet joints, kerf and fit</span></h2></div>
+<p>雷射會燒掉一道有寬度的材料，稱為切縫。沿線切割時，開孔會比圖面大，外形會比圖面小。要插得剛好，圖上的槽寬就不能直接照抄板厚。</p></div></div>
+<div class="stage band"><div class="in">
+<div class="figs"><figure><svg id="j3d" viewBox="0 0 420 330" role="img" aria-label="兩片板材以半開槽交叉插接"></svg><figcaption>十字搭接：兩片各開一半深的槽，對插後互相卡住。</figcaption></figure>
+<figure><svg id="jsec" viewBox="0 0 420 330" role="img" aria-label="接榫槽口放大圖"></svg><figcaption>由上往下看槽口，放大比例一致。虛線是圖面線，紅色斜線是被雷射燒掉的材料。</figcaption></figure></div>
+<div class="ctl"><label for="jt">實測板厚<output id="jto"></output><input type="range" id="jt" min="2.5" max="3.4" step="0.05" value="2.85"></label>
+<label for="jk">切縫寬<output id="jko"></output><input type="range" id="jk" min="0" max="0.4" step="0.01" value="0.15"></label>
+<label for="jw">圖面槽寬<output id="jwo"></output><input type="range" id="jw" min="2.2" max="3.5" step="0.01" value="3"></label>
+<fieldset><legend>材料</legend><label for="mw"><input type="radio" name="mat" id="mw" checked>合板、密集板</label><label for="ma"><input type="radio" name="mat" id="ma">壓克力</label></fieldset></div>
+<dl class="read"><div><dt>切出來的槽寬</dt><dd id="jA"></dd></div><div><dt id="jGl">間隙</dt><dd id="jG"></dd></div><div><dt>判斷</dt><dd id="jV"></dd></div><div><dt>建議圖面槽寬</dt><dd id="jR"></dd></div></dl>
+<p class="say" id="jS" aria-live="polite"></p><p style="margin-top:14px"><button class="act" id="jfix">套用建議槽寬</button></p></div></div>
+<div class="band"><div class="in">
+<div class="trio" id="jtrio"></div>
+<div class="strip"><figure><svg id="jstrip" viewBox="-1 -1 122 32" role="img" aria-label="七個不同槽寬的雷切試片"></svg><figcaption>試片 120 × 30 mm，七個槽以建議值為中心，每格差 0.05 mm。數字是圖面槽寬。</figcaption></figure>
+<div><h3>正式切割前，先切這片</h3><p>用同一張板材實際插插看，選出最合手的槽，直接把它的數字畫進圖面。這樣連切縫寬都不必另外量。</p><p style="margin-top:12px"><button class="act" id="jcopy">複製試片 SVG</button> <span id="jmsg" role="status"></span></p><textarea id="jsvg" hidden readonly aria-label="試片 SVG 原始碼"></textarea></div></div>
+<div class="cols"><section><h3>關鍵數值</h3><ul><li><b>圖面槽寬 = 實測板厚 − 切縫寬 + 想要的間隙。</b></li><li>外形相反：凸榫要畫大一個切縫寬。</li><li>本頁假設：木質板取 0.05 mm 過盈，壓克力取 0.08 mm 間隙。這是起始值，請以試片修正。</li><li>切縫寬會隨材料、厚度、焦距與功率改變。</li></ul></section>
+<section><h3>常見錯誤</h3><ul><li><b>照標稱厚度畫。</b>標示 3 mm 的板材常有零點幾毫米的差異，用卡尺多量幾處。</li><li><b>補償兩次。</b>圖面和雷切軟體只能有一邊補償切縫。</li><li><b>補償後又縮放圖檔。</b>模型可以縮放，板厚不會跟著變。</li><li><b>硬壓壓克力。</b>它幾乎不會退讓，內角容易裂。</li></ul></section>
+<section><h3>三系怎麼用</h3><dl class="use"><dt>工業設計</dt><dd>燈罩骨架免膠組裝，拆換時仍能維持定位。</dd><dt>室內設計</dt><dd>隔屏單元重複插接，每處 0.1 mm 的誤差，30 處最多累積 3 mm。</dd><dt>建築</dt><dd>肋板交錯模型：改變比例後，所有槽寬都要依實際板厚重算。</dd></dl></section></div>
+<div class="foot"><div><b>可用工具</b>　Rhino 的 Offset 手動補償，Grasshopper 或 FreeCAD 以參數控制槽寬，LightBurn 可設定切縫補償。</div>
+<div><b>前後連到</b>　<span class="lk">材料厚度與切縫補償、公差與鬆緊配合、肋板交錯結構、編號與組裝順序</span></div>
+<details><summary>課堂提問：為什麼斜交的兩片板，槽要開得更寬？</summary>板材斜著穿過槽口時，佔用的寬度會大於板厚。夾角為 θ 時，槽寬至少需要「板厚 ÷ sin θ」，再加上槽所在板材的厚度造成的「板厚 ÷ tan θ」。90° 時就回到板厚本身。</details></div></div></div>
+</article>
+</main>
+</div></div>
+
+<footer id="ft"><p>本站內容由 AI 協助編寫，可能有錯。板材、切縫、樹脂與機台數值都是常見值，尚未在實機驗證，授課與操作前請以校內設備的規定和實測為準。</p><p>幾何圖形由公式計算，沒有使用 AI 生圖。動畫的速度、層厚與偏移經過調整，方便觀看。</p><p>軟體名稱與商標屬各自的公司所有，本圖鑑為非官方教學資料。等角機台圖使用 anatomy 繪圖工具（MIT 授權）產生。</p></footer>
+<button type="button" id="up" aria-label="回到最上層" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+
+<script src="geometry.js"></script><script src="machines.js"></script><script src="kit.js"></script><script src="entries-1.js"></script><script src="entries-2.js"></script><script src="app.js"></script>
+<script>
+{
+const val=i=>+$(i).value,put=(i,t)=>$(i).textContent=t;
+
+// 一、曲率
+const surf=(d,a,b,yaw,s,cx,cy)=>{const pr=cam(yaw,.62,s,cx,cy),o=[],N=d.length-1,M=d[0].length-1;for(let i=0;i<N;i++)for(let j=0;j<M;j++){const q=[d[i][j],d[i][j+1],d[i+1][j+1],d[i+1][j]],m=q.reduce((t,v)=>t.map((x,k)=>x+v[k]/4),[0,0,0]),r=quad(q,pr,Geo.K(a,b,m[0],m[1])/1.1);
+ if(i%6==0)r.h+=`<path d="M${P([pr(q[0])])}L${P([pr(q[1])])}" ${INK} stroke-width="1.3"/>`;if(i%6==5)r.h+=`<path d="M${P([pr(q[3])])}L${P([pr(q[2])])}" ${INK} stroke-width="1.3"/>`;if(j==M-1)r.h+=`<path d="M${P([pr(q[1])])}L${P([pr(q[2])])}" ${INK} stroke-width="1.6"/>`;o.push(r)}return paint(o)};
+const flat=(pet,t,R,cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--plate)" stroke="var(--soft)" stroke-dasharray="4 4"/>`+pet.map((w,p)=>{const c=(p+.5)*Math.PI/6,M=w.length-1,at=(j,s)=>[cx+R*j/M*Math.cos(c+s*w[j]/2),cy-R*j/M*Math.sin(c+s*w[j]/2)],r=[],l=[],e=[];for(let j=0;j<=M;j++){r.push(at(j,-1));l.unshift(at(j,1))}for(let q=1;q<8;q++)e.push(at(M,-1+q/4));return`<polygon points="${P([...r,...e,...l])}" fill="${mix(t)}" fill-opacity=".72" ${INK} stroke-width="1.1"/>`}).join('');
+const curv=()=>{const a=val('ka'),b=val('kb'),y=val('yaw'),d=Geo.disc(a,b),pet=Geo.petals(d),e=Geo.excess(pet),flatOK=Math.abs(a*b)<1e-9,rad=v=>Math.abs(v)<1e-9?'直線':`半徑 ${Math.round(100/Math.abs(v))} mm ${v>0?'向上':'向下'}`;
+ put('kao',rad(a));put('kbo',rad(b));put('yawo',y+'°');$('c3d').innerHTML=surf(d,a,b,y*Math.PI/180,160,210,165+(a+b)*34);$('cflat').innerHTML=flat(pet,a*b/1.1,150,210,165);
+ put('cK',(a*b*100).toFixed(0).replace(/^-0$/,'0').replace('-','−')+' m⁻²');put('cC',Math.round(628.32*(1+(flatOK?0:e)))+' mm');put('cE',flatOK?'0%':(e<0?'缺 ':'多 ')+(Math.abs(e)*100).toFixed(1)+'%');
+ put('cS',flatOK?(a||b?'可展開：只有一個方向彎曲，12 片攤平後完全密合。':'平面：不需要展開。'):e<0?`不可展開：攤平後邊緣共缺 ${Math.round(-e*628.32)} mm，必須分片，或選用能拉伸的材料。`:`不可展開：攤平後邊緣共多出 ${Math.round(e*628.32)} mm，會起皺，必須分片或剪開。`)};
+const C=[[-.9,-.9,'同側彎：裂開','邊緣不夠長。每片之間留下縫隙。'],[-.9,0,'單向彎：密合','可直接切割、彎曲成形。'],[.9,-.9,'反向彎：重疊','邊緣過長。材料互相推擠起皺。']];
+$('ctrio').innerHTML=C.map(([a,b,t,s])=>{const d=Geo.disc(a,b);return`<button><svg viewBox="0 0 300 150" aria-hidden="true">${surf(d,a,b,.6,62,75,75+(a+b)*13)}${flat(Geo.petals(d),a*b/1.1,62,225,75)}</svg><div><b>${t}</b><span>${s}</span></div></button>`}).join('');
+
+// 二、層高
+const zoom=(h,deg,W,H,s,lab)=>{const r=deg*Math.PI/180,{cusp,step}=Geo.layer(h,deg),cx=W/2,cy=H/2,X=x=>cx+x*s,Y=z=>cy-z*s,T=Math.tan(r),zm=H/2/s,xm=W/2/s,n=Math.ceil(zm/h)+1;let o='',v='';
+ for(let k=-n;k<n;k++){const z1=(k+1)*h,z0=k*h,x=deg>=90?0:-z1/T,xb=deg>=90?0:-z0/T;if(x>-xm*1.02)o+=`<rect x="0" y="${Y(z1)}" width="${Math.min(X(x),W)}" height="${h*s}" fill="var(--sheet)" ${INK} stroke-width="${Math.min(1,h*s/8)}"/>`;if(deg<90)v+=`<polygon points="${P([[X(x),Y(z1)],[X(xb),Y(z0)],[X(x),Y(z0)]])}" fill="var(--red)" fill-opacity=".85"/>`}
+ // 真實表面通過各層上緣外角
+ const L=3*Math.max(W,H)/s,l=`<line x1="${X(-L*Math.cos(r))}" y1="${Y(L*Math.sin(r))}" x2="${X(L*Math.cos(r))}" y2="${Y(-L*Math.sin(r))}" ${INK} stroke-width="2.5"/>`;
+ return`<rect width="${W}" height="${H}" fill="var(--plate)"/>${o}${v}${l}`+(lab?`<rect x="${W-160}" y="10" width="150" height="28" fill="var(--plate)"/>${txt(W-18,29,'粗線：模型表面','end')}<path d="M16 ${H-18}h${.2*s}m0-5v10M16 ${H-23}v10" ${INK} stroke-width="2"/><rect x="${22+.2*s}" y="${H-32}" width="60" height="22" fill="var(--plate)"/>${txt(28+.2*s,H-14,'0.2 mm','start')}`:'')};
+let wasF=true;
+const layer=()=>{const f=$('pf').checked,r=$('lh');r.min=f?.08:.025;r.max=f?.4:.1;r.step=f?.02:.005;if(f!==wasF){r.value=f?.2:.05;wasF=f}const h=val('lh'),g=val('la'),{cusp,step}=Geo.layer(h,g),n=Math.ceil(20/h-1e-9),s=9.4,cx=210,by=250;let o='';
+ for(let k=0;k<n;k++){const z=Math.min(20,(k+1)*h),w=Math.sqrt(Math.max(0,400-z*z)),c=h*z/20;o+=`<rect x="${cx-w*s}" y="${by-z*s}" width="${2*w*s}" height="${h*s}" fill="${mix(c/.28)}" ${INK} stroke-opacity=".3" stroke-width="${Math.min(.5,h*s/14)}"/>`}
+ const q=g*Math.PI/180,px=cx+20*s*Math.sin(q),py=by-20*s*Math.cos(q);
+ $('ldome').innerHTML=o+`<path d="M${cx-20*s} ${by}A${20*s} ${20*s} 0 0 1 ${cx+20*s} ${by}" fill="none" ${INK} stroke-width="1.5"/><path d="M10 ${by}H410" ${INK} stroke-width="2"/><circle cx="${px}" cy="${py}" r="13" fill="none" stroke="var(--blue)" stroke-width="4"/>${txt(210,280,'列印平台')}${txt(210,30,'直徑 40 mm，高 20 mm')}`;
+ $('lzoom').innerHTML=zoom(h,g,420,330,262,1);put('lho',h.toFixed(h*1000%10?3:2)+' mm');put('lao',g+'°');put('lC',cusp.toFixed(3)+' mm');put('lW',step.toFixed(2)+' mm');put('lN',n+' 層');put('lT',(.2/h).toFixed(1)+' 倍');
+ put('lS',f&&h>.32?'層高超過 0.4 mm 噴嘴的八成，層與層可能壓不緊。請降低層高，或換用較大噴嘴。':g>=75?'這裡接近垂直，階差很小。再降低層高，外觀改善有限。':g<=30?'這裡是緩坡，階梯最明顯。可在這段降低層高，或改變列印方向。':'中等坡度：層高減半，階差也減半，層數則加倍。')};
+const L=[[.28,'0.28 mm：快','適合草模與會打磨的零件。'],[.12,'0.12 mm：細','FDM 外觀件常用，層數約為左圖的 2.3 倍。'],[.05,'0.05 mm：光固化','階梯接近肉眼難辨，但仍需清洗與二次固化。']];
+$('ltrio').innerHTML=L.map(([h,t,s])=>`<button><svg viewBox="0 0 300 150" aria-hidden="true">${zoom(h,25,300,150,187.5)}</svg><div><b>${t}</b><span>${s}</span></div></button>`).join('');
+
+// 三、接榫
+const sec=(t,k,w,W,H,s,lab)=>{const cx=W/2,a=(w+k)/2*s,b=t/2*s,d=w/2*s,top=H*.24,bh=H*.52,id='h'+Math.round(t*1e3+k*1e5+w*1e7)+W;let o=`<defs><pattern id="${id}" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="var(--plate)"/><path d="M0 0V6" stroke="var(--red)" stroke-width="3"/></pattern></defs>`;
+ o+=`<rect x="0" y="${top}" width="${W}" height="${bh}" fill="var(--sheet)"/><rect x="${cx-a}" y="${top}" width="${2*a}" height="${bh}" fill="var(--plate)"/>`;for(const x of[cx-a,cx+a-k*s])o+=`<rect x="${x}" y="${top}" width="${k*s}" height="${bh}" fill="url(#${id})"/>`;
+ o+=`<path d="M${cx-a} ${top}v${bh}M${cx+a} ${top}v${bh}" ${INK} stroke-width="2"/><rect x="${cx-b}" y="${H*.13}" width="${2*b}" height="${H*.74}" fill="var(--blue)" fill-opacity=".8" ${INK} stroke-width="1.5"/>`;
+ if(b>a)for(const x of[cx-b,cx+a])o+=`<rect x="${x}" y="${top}" width="${b-a}" height="${bh}" fill="var(--red)"/>`;
+ o+=`<path d="M${cx-d} ${top-8}v${bh+16}M${cx+d} ${top-8}v${bh+16}" ${INK} stroke-width="1.5" stroke-dasharray="5 4"/>`;
+ if(lab)o+=`<path d="M${cx-d} 26H${cx+d}M${cx-d} 20v12M${cx+d} 20v12M${cx-b} ${H-24}H${cx+b}M${cx-b} ${H-30}v12M${cx+b} ${H-30}v12" ${INK} stroke-width="1.5"/>${txt(cx,16,'圖面槽寬 '+w.toFixed(2))}${txt(cx,H-5,'實測板厚 '+t.toFixed(2))}${txt(38,H/2+5,'開槽板','middle','style="fill:#18181a"')}${txt(cx,H/2+5,'插入板','middle','style="fill:var(--bg)" font-weight="700"')}`;return o};
+{const c=Math.SQRT1_2,s=1.6,pr=([x,y,z])=>[210+(x+y)*c*s,200-((y-x)*c*.6+z*.87)*s],T=9,H=44,D=85,lift=30,h=T/2,pg=(p,f,e='')=>`<polygon points="${P(p.map(pr))}" fill="${f}" ${INK} stroke-width="1.4" stroke-linejoin="round" ${e}/>`;
+ // 視線由 (+x,−y) 往內；A 沿 x、槽朝上，B 沿 y、槽朝下
+ const B=z=>z+lift,far=pg([[h,h,B(0)],[h,D,B(0)],[h,D,B(H)],[h,h,B(H)]],'var(--blue)')+pg([[-h,h,B(H)],[h,h,B(H)],[h,D,B(H)],[-h,D,B(H)]],'var(--blue)','fill-opacity=".7"');
+ const sh='<g style="filter:brightness(.82)">',A=sh+pg([[-D,-h,H],[-h,-h,H],[-h,h,H],[-D,h,H]],'var(--sheet)')+pg([[h,-h,H],[D,-h,H],[D,h,H],[h,h,H]],'var(--sheet)')+pg([[-h,-h,H/2],[h,-h,H/2],[h,h,H/2],[-h,h,H/2]],'var(--sheet)')+pg([[-h,-h,H/2],[-h,h,H/2],[-h,h,H],[-h,-h,H]],'var(--sheet)')+pg([[D,-h,0],[D,h,0],[D,h,H],[D,-h,H]],'var(--sheet)')+'</g>'+pg([[-D,-h,0],[D,-h,0],[D,-h,H],[h,-h,H],[h,-h,H/2],[-h,-h,H/2],[-h,-h,H],[-D,-h,H]],'var(--sheet)');
+ const near=pg([[-h,-D,B(H)],[h,-D,B(H)],[h,h,B(H)],[-h,h,B(H)]],'var(--blue)','fill-opacity=".7"')+pg([[h,-D,B(0)],[h,-h,B(0)],[h,-h,B(H/2)],[h,h,B(H/2)],[h,h,B(H)],[h,-D,B(H)]],'var(--blue)')+pg([[-h,-D,B(0)],[h,-D,B(0)],[h,-D,B(H)],[-h,-D,B(H)]],'var(--blue)','style="filter:brightness(.8)"');
+ $('j3d').innerHTML=far+A+near+txt(330,292,'開槽板：槽朝上','middle')+txt(90,262,'插入板：槽朝下','middle')}
+const tgt=()=>$('mw').checked?-.05:.08,V=(g,t)=>g<t-.05?'偏緊':g>t+.05?'偏鬆':'剛好';let svgOut='';
+const strip=c=>{const x=i=>15+15*i,W=[-3,-2,-1,0,1,2,3].map(i=>c+i*.05);let d='M0 0';W.forEach((w,i)=>d+=`H${(x(i)-w/2).toFixed(3)}V15H${(x(i)+w/2).toFixed(3)}V0`);d+='H120V30H0Z';return[d,W.map((w,i)=>[x(i),w.toFixed(2)])]};
+const joint=()=>{const t=val('jt'),k=val('jk'),w=val('jw'),{slot,gap}=Geo.joint(t,k,w),q=tgt(),rec=Geo.slotFor(t,k,q),v=V(Math.round(gap*1e3)/1e3,q),ab=Math.abs(gap).toFixed(2);
+ put('jto',t.toFixed(2)+' mm');put('jko',k.toFixed(2)+' mm');put('jwo',w.toFixed(2)+' mm');$('jsec').innerHTML=sec(t,k,w,420,330,72,1);put('jA',slot.toFixed(2)+' mm');put('jGl',gap<-.004?'過盈':'間隙');put('jG',ab+' mm');put('jV',v);put('jR',rec.toFixed(2)+' mm');
+ put('jS',v=='剛好'?'在本頁假設的合適範圍內。仍請先用同一張板材切試片。':v=='偏鬆'?`槽比板材寬 ${ab} mm，組裝後會晃動。圖面槽寬減少 ${(w-rec).toFixed(2)} mm。`:`${gap<0?`板材比槽寬 ${ab} mm`:`只剩 ${ab} mm 間隙`}，可能插不進去或撐裂。圖面槽寬增加 ${(rec-w).toFixed(2)} mm。`);
+ const[d,n]=strip(rec);$('jstrip').innerHTML=`<path d="${d}" fill="var(--sheet)" stroke="var(--ink)" stroke-width=".35"/>`+n.map(([x,s])=>`<text x="${x}" y="23" font-size="4.2" text-anchor="middle" style="fill:#18181a">${s}</text>`).join('');
+ svgOut=`<svg xmlns="http://www.w3.org/2000/svg" width="120mm" height="30mm" viewBox="0 0 120 30"><path d="${d}" fill="none" stroke="#ff0000" stroke-width="0.1"/>${n.map(([x,s])=>`<text x="${x}" y="23" font-size="4" font-family="Arial" text-anchor="middle" fill="#0000ff">${s}</text>`).join('')}</svg>`;$('jsvg').value=svgOut};
+const J=[[2.5,'偏緊','紅色是重疊：硬壓會撐裂材料。'],[2.65,'剛好','木質板略微壓縮，靠摩擦固定。'],[3,'偏鬆','照標稱 3 mm 畫，兩側都有空隙。']];
+$('jtrio').innerHTML=J.map(([w,t,s])=>`<button><svg viewBox="0 0 300 150" aria-hidden="true">${sec(2.85,.15,w,300,150,72)}</svg><div><b>${t}：圖面 ${w.toFixed(2)} mm</b><span>${s}</span></div></button>`).join('');
+
+const set=(o,id)=>{for(const k in o){const e=$(k);if(e.type=='radio')e.checked=true;else e.value=o[k];e.dispatchEvent(new Event('input',{bubbles:true}))}if(id)$(id).scrollIntoView({block:'center'})};
+[...$('ctrio').children].forEach((b,i)=>b.onclick=()=>set({ka:C[i][0],kb:C[i][1]},'c3d'));
+[...$('ltrio').children].forEach((b,i)=>b.onclick=()=>set({[i<2?'pf':'ps']:1,lh:L[i][0],la:25},'ldome'));
+[...$('jtrio').children].forEach((b,i)=>b.onclick=()=>set({mw:1,jt:2.85,jk:.15,jw:J[i][0]},'jsec'));
+$('jfix').onclick=()=>set({jw:Geo.slotFor(val('jt'),val('jk'),tgt()).toFixed(2)});
+$('jcopy').onclick=async()=>{try{await navigator.clipboard.writeText(svgOut);put('jmsg','已複製，貼到文字檔並存成 .svg')}catch{$('jsvg').hidden=false;$('jsvg').select();put('jmsg','請手動複製下方文字')}};
+for(const[f,ids]of[[curv,['ka','kb','yaw']],[layer,['pf','ps','lh','la']],[joint,['jt','jk','jw','mw','ma']]]){ids.forEach(i=>$(i).addEventListener('input',f));f()}
+route();thumbs();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input').forEach(e=>was[e.id]=v(e)));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>

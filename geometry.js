@@ -1,0 +1,56 @@
+// 三條樣張共用的幾何計算。長度單位：曲面以圓片半徑 = 1，其餘為 mm。
+const Geo = {
+  // z=(a x²+b y²)/2 的高斯曲率
+  K: (a, b, x, y) => a * b / (1 + (a * x) ** 2 + (b * y) ** 2) ** 2,
+  // 從中心往 N 個方向走測地線，每條取 M 段；回傳 [方向][段] = [x,y,z]
+  disc(a, b, N = 72, M = 10, sub = 6) {
+    const acc = (x, y, u, v) => { const q = (a * u * u + b * v * v) / (1 + (a * x) ** 2 + (b * y) ** 2); return [-a * x * q, -b * y * q] };
+    const f = s => [s[2], s[3], ...acc(...s)], add = (s, d, h) => s.map((v, i) => v + d[i] * h);
+    const h = 1 / M / sub;
+    return Array.from({ length: N + 1 }, (_, i) => {
+      const t = i / N * 2 * Math.PI; let s = [0, 0, Math.cos(t), Math.sin(t)]; const out = [[0, 0, 0]];
+      for (let j = 1; j <= M; j++) {
+        for (let n = 0; n < sub; n++) {
+          const k1 = f(s), k2 = f(add(s, k1, h / 2)), k3 = f(add(s, k2, h / 2)), k4 = f(add(s, k3, h));
+          s = s.map((v, q) => v + h / 6 * (k1[q] + 2 * k2[q] + 2 * k3[q] + k4[q]));
+        }
+        out.push([s[0], s[1], (a * s[0] ** 2 + b * s[1] ** 2) / 2]);
+      }
+      return out;
+    });
+  },
+  // 每片花瓣在第 j 圈攤平後佔的角度（平面時恰為 2π/P）
+  petals(d, P = 12) {
+    const N = d.length - 1, M = d[0].length - 1, c = N / P;
+    return Array.from({ length: P }, (_, p) => Array.from({ length: M + 1 }, (_, j) => {
+      if (!j) return 2 * Math.PI / P;
+      let s = 0;
+      for (let i = p * c; i < (p + 1) * c; i++) s += 2 * Math.asin(Math.hypot(...d[i][j].map((v, q) => v - d[i + 1][j][q])) / 2 / (j / M));
+      return s;
+    }));
+  },
+  // 圓周與平面圓周的比值差：負 = 攤平有縫，正 = 重疊
+  excess: pet => pet.reduce((s, p) => s + p.at(-1), 0) / (2 * Math.PI) - 1,
+  // 層高 h、表面與水平夾角 deg：階差高度與階寬
+  layer(h, deg) { const r = deg * Math.PI / 180; return { cusp: h * Math.cos(r), step: deg >= 90 ? 0 : h / Math.tan(r) } },
+  // 沿線切割：槽寬增加一個切縫寬；gap>0 為間隙，<0 為過盈
+  joint(t, k, w) { return { slot: w + k, gap: w + k - t } },
+  slotFor: (t, k, gap) => t - k + gap,
+  // 半徑 r 的圓用 n 段折線近似：最大弦高差；反求滿足容許偏差 tol 的段數
+  sag: (r, n) => r * (1 - Math.cos(Math.PI / n)),
+  segs: (r, tol) => Math.max(3, Math.ceil(Math.PI / Math.acos(1 - Math.min(tol, r) / r) - 1e-9)),
+  // 懸空角由鉛直量起：每層外移量，與壓在下層上的線寬比例
+  overhang(h, deg, w = 0.4) { const s = deg >= 90 ? Infinity : h * Math.tan(deg * Math.PI / 180); return { shift: s, rest: Math.max(0, 1 - s / w) } },
+  // 圓台展開（直徑 d1、d2，高 h）：斜高、內外半徑、展開角（度）；d1=d2 時為矩形
+  cone(d1, d2, h) {
+    const R = Math.max(d1, d2) / 2, r = Math.min(d1, d2) / 2, s = Math.hypot(h, R - r);
+    return R === r ? { s, flat: true, w: 2 * Math.PI * R } : { s, flat: false, Ro: R * s / (R - r), Ri: r * s / (R - r), deg: 360 * (R - r) / s };
+  },
+  // 理想高斯光束（CO2，波長 0.0106 mm）：焦距 f、入射光束直徑 D；z 為離焦距離
+  beam(f, z, D = 6) { const d = 4 * 0.0106 * f / (Math.PI * D), zr = Math.PI * d * d / 4 / 0.0106; return d * Math.sqrt(1 + (z / zr) ** 2) },
+  // 邊長 S、角落高差 H 的曲面分成 n×n：扭轉面 z=cxy 的第四角翹曲，及平板／三角片與曲面的最大偏差
+  panel: (H, n) => ({ warp: 4 * H / n / n, dev: H / n / n }),
+  // 拉力與層面夾 deg 度，層間強度為層內的 z 倍；只看層間正向應力
+  pull: (z, deg) => Math.min(1, z / Math.max(1e-9, Math.sin(deg * Math.PI / 180) ** 2)),
+};
+if (typeof module !== 'undefined') module.exports = Geo;
