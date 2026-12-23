@@ -100,10 +100,10 @@ function slaView(svg){const q=s=>svg.querySelector(s),sv=q('.sv'),sp=q('.sp'),sg
     const e=S.by(0,0,s.z),f=S.by(0,0,s.z-100),tr=v=>`translate(${v.map(c=>c.toFixed(2)).join(' ')})`;sp.setAttribute('transform',tr(e));sp.setAttribute('opacity',s.alpha.toFixed(3));sg.setAttribute('transform',tr(f));S.labels({p:f});S.L[2].g.setAttribute('opacity',(s.alpha*Math.min(1,Math.max(0,(k+s.cured-8)))).toFixed(3));
     return s.back||s.alpha<1?'取下零件，準備下一次列印':s.out?(s.hang?['列印完成：樹脂封在空腔裡','列印完成：只有一孔，樹脂排不乾淨','列印完成：樹脂排出，空腔清空'][holes]:'列印完成，平台升起'):`第 ${k+1}／${n} 層：${['曝光固化','抬升，與離型膜剝離','降回，樹脂補入'][s.phase]}`}}
 // 由 E1、E2 產生條目，組成目錄、連結與換頁
-const CH=['形狀的語言','建模方法','從模型到檔案','雷射加工','CNC 加工','加法製造','機械手臂','成形與組裝','驗證'],CHE=['Geometry','Modelling','Files','Laser','CNC','Additive','Robotics','Assembly','Checking'];
+const CH=['形狀的語言','建模方法','從模型到檔案','雷射加工','CNC 加工','加法製造','機械手臂','成形與組裝','分析','驗證'],CHE=['Geometry','Modelling','Files','Laser','CNC','Additive','Robotics','Assembly','Analysis','Checking'];
 const OLD={curvature:[0,'高斯曲率與可展性','這個曲面能攤平嗎？'],layer:[5,'切層與層高','為什麼會有階梯紋？'],joint:[7,'板材接榫','為什麼插不進去？']};
 const ENT=Object.fromEntries([...E1,...E2,...E3].map(e=>[e.id,e]));
-const ORDER='repr cont curvature water sweep flow panel unit mesh layers fit kerf laser safe cnc feeds scallop hold three layer over orient resin robot rproc tcp hotwire rsafe unroll joint waffle stack'.split(' ');
+const ORDER='repr cont curvature water sweep flow panel unit mesh layers fit kerf laser safe cnc feeds scallop hold three layer over orient resin smooth flaw paint silmold inject leather woodbend robot rproc tcp hotwire rsafe unroll joint waffle anload anfem anwall andraft antip ansun stack'.split(' ');
 const INFO=Object.fromEntries(ORDER.map(i=>[i,OLD[i]||[ENT[i].ch,ENT[i].t,ENT[i].qs]]));
 const ID=Object.fromEntries(ORDER.map(i=>[INFO[i][1],i]));
 const main=document.querySelector('main'),svgO=(id,al)=>`<svg id="${id}" viewBox="0 0 420 330" role="img" aria-label="${al}"></svg>`;

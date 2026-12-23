@@ -38,6 +38,30 @@ const Geo = {
   scallop: (d, e) => e >= d ? d / 2 : d / 2 - Math.sqrt(d * d / 4 - e * e / 4),
   sag2: (r, s) => r - Math.sqrt(Math.max(0, r * r - s * s / 4)),
   safe: t => 1600 * t + 850,
+  // 矽膠體積 cm³：方形原型邊長 a、高 h，四周與上方壁厚 w（mm）
+  sil: (a, h, w) => ((a + 2 * w) ** 2 * (h + w) - a * a * h) / 1000,
+  // 鎖模力 kN（投影面積 cm²、模穴壓力 MPa）；冷卻秒數（ABS：熱擴散 0.08 mm²/s，熔膠 240、模具 50、頂出 90 °C）
+  clamp: (cm2, mpa = 40) => cm2 * mpa / 10,
+  cool: s => s * s / (Math.PI ** 2 * .08) * Math.log(8 / Math.PI ** 2 * (240 - 50) / (90 - 50)),
+  // 斜面階梯高度：層高 h、表面與水平夾角 deg；漆膜 mm：底漆每道 50、面漆每道 25 µm
+  cusp: (h, deg) => h * Math.cos(deg * Math.PI / 180),
+  film: (p, c) => p * .05 + c * .025,
+  // 懸臂板（寬 200 mm、彈性模數 7 GPa）：長 l、厚 t（mm）、末端載重 m（kg）→ 下垂 mm、應力 MPa
+  canti(l, t, m, b = 200, E = 7000) { const F = m * 9.81; return { d: 4 * F * l ** 3 / (E * b * t ** 3), s: 6 * F * l / (b * t * t) } },
+  // 漸縮桿（寬 50→w、厚 10 mm）以 n 個等寬元素近似：末端元素應力與理論值 MPa
+  taper(n, w, kN) { const ex = kN * 100 / w, fem = kN * 100 / (w + (50 - w) / (2 * n)); return { fem, ex, err: 1 - fem / ex } },
+  // 傾倒：底座寬 b、重心高 h、偏移 e → 邊緣餘量、傾倒角（度）、水平力與自重的比
+  tip(b, h, e) { const m = b / 2 - e; return { m, a: Math.atan2(m, h) * 180 / Math.PI, f: Math.max(0, m / h) } },
+  // 正午太陽：緯度 p、月份 m 的 21 日；朝南窗高 1500、窗台 900、出簷 o（mm）
+  sun(p, m, o) {
+    const N = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][m - 1] + 21, dec = 23.45 * Math.sin(2 * Math.PI * (284 + N) / 365);
+    const alt = 90 - Math.abs(p - dec), T = Math.tan(alt * Math.PI / 180), north = dec > p, shade = north ? 1500 : Math.min(1500, o * T);
+    return { alt, north, shade, depth: shade >= 1500 ? 0 : (2400 - shade) / T };
+  },
+  // 皮革壓型：公模頂寬 w、深 h、5° 斜壁；邊緣不滑動時的伸長
+  leather(w, h) { const a = 5 * Math.PI / 180, base = w + 2 * h * Math.tan(a), path = w + 2 * h / Math.cos(a); return { base, path, strain: path / base - 1 } },
+  // 彎曲外側伸長率：內側半徑 r、厚 t，中性軸在厚度中央
+  bend: (r, t) => t / (2 * r + t),
   // 沿線切割：槽寬增加一個切縫寬；gap>0 為間隙，<0 為過盈
   joint(t, k, w) { return { slot: w + k, gap: w + k - t } },
   slotFor: (t, k, gap) => t - k + gap,
