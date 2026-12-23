@@ -2,7 +2,8 @@
 const $=i=>document.getElementById(i),P=a=>a.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
 const INK='stroke="var(--edge)"',Y='var(--sheet)',RED='var(--red)',BLU='var(--blue)',PLT='var(--plate)',SOFT='var(--soft)';
 const txt=(x,y,s,a='middle',e='')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" ${e}>${s}</text>`;
-const onY='style="fill:#15171a"',bold='font-weight="700"';
+// onY：淺灰底上的深色字；halo：壓在線或色塊邊緣上的字
+const onY='style="fill:#15171a"',halo='style="paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round"',bold='font-weight="700"';
 const mix=(t,sh=1)=>{t=Math.max(-1,Math.min(1,t));const c=t>0?[229,72,77]:[62,99,180],k=Math.abs(t);return`rgb(${c.map(v=>Math.round((250+(v-250)*k)*sh))})`};
 const cam=(yaw,el,s,cx,cy)=>{const c=Math.cos(yaw),n=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);return([x,y,z])=>{const X=x*c-y*n,Y=x*n+y*c;return[cx+X*s,cy-(Y*se+z*ce)*s,Y*ce-z*se]}};
 const quad=(q,pr,t,col)=>{const u=q[1].map((v,i)=>v-q[3][i]),w=q[2].map((v,i)=>v-q[0][i]),n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...n)||1,sg=n[2]<0?-1:1,sh=.72+.28*Math.max(0,sg*(-.45*n[0]+.2*n[1]+.87*n[2])/l),p=q.map(pr),f=col?`rgb(${col.map(v=>Math.round(v*sh))})`:mix(t,sh);return{d:p.reduce((s,v)=>s+v[2],0),h:`<polygon points="${P(p)}" fill="${f}" stroke="${f}" stroke-width=".6"/>`}};

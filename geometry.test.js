@@ -15,3 +15,4 @@ near(G.cone(0,2,Math.sqrt(3)).deg,180,1e-9,'正三角形圓錐');
 near(G.beam(50.8,0),.1143,1e-3,'光斑'); near(G.pull(.5,90),.5,1e-9,'直立');
 {const H=600,n=5,c=H/1500**2,d=3000/n,z=(x,y)=>c*x*y;near(z(d,d)-z(0,d)-z(d,0),G.panel(H,n).warp,1e-9,'翹曲');near(z(d,d)/2-z(d/2,d/2),G.panel(H,n).dev,1e-9,'三角片偏差')}
 console.log('formulas ok');
+{const G=require('./geometry.js'),A=require('assert'),n=(a,b,t=1e-3)=>A(Math.abs(a-b)<t,a+' '+b);n(G.chip(18000,2,3600),.1);n(G.scallop(6,1),.0420);n(G.scallop(6,6),3);n(G.sag2(800,200),6.27,.01);n(G.safe(.5),1650);n(G.safe(.1069),1021,1);console.log('cnc/robot formulas ok')}

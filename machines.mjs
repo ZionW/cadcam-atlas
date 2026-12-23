@@ -142,25 +142,40 @@ fig('sls',[...k.boxCorners({x:0,y:0,w:290,d:170,r:0},-8,60),[95,20,214]],'粉末
  label([114,60,204],420,70,'雷射掃描器');label([171,150,82],470,150,'鋪粉滾輪');label([240,110,54],560,215,'供粉區');label([40,70,54],200,150,'成形區','end');
 },{el:38,az:52});
 
-// ── 三軸 CNC ──
-fig('cnc',[...k.boxCorners({x:0,y:0,w:260,d:220,r:0},-8,50),[130,30,226]],'三軸 CNC：主軸沿 X、Z 移動，工作台沿 Y 移動，銑出口袋',()=>{
+// ── 三軸 CNC ──（靜止姿勢：刀尖在工件上表面 z=77、口袋中心；工作台 .ct、口袋 .cp、主軸 .cs 由 app.js 驅動）
+fig('cnc',[...k.boxCorners({x:0,y:0,w:260,d:220,r:0},-8,50),[130,30,256]],'三軸 CNC：主軸沿 X、Z 移動，工作台沿 Y 移動，分層銑出口袋',()=>{
  halo(0,0,260,220,-8);feet(0,0,260,220);slab(0,0,260,220,0,26,8,{},1.4);L(k.sideSeam({x:0,y:0,w:260,d:220,r:8},7,P,8),'faint');screws(0,0,260,220,26,10);
- for(const x of[66,182]){slab(x,18,12,194,26,7,2);seg([x+6,20,33],[x+6,210,33])}
- // 龍門後方立柱
+ for(const x of[66,182]){slab(x,10,12,202,26,7,2);seg([x+6,12,33],[x+6,210,33])}
  slab(8,24,30,44,26,150,3);D([[38,32,40],[38,60,40],[38,32,160],[38,60,160]]);
- // 工作台與 T 槽
- slab(48,46,164,158,33,12,3,{},.9);for(let i=0;i<6;i++){const y=62+i*25;poly([[48,y,45],[212,y,45],[212,y+4,45],[48,y+4,45]],'iso-shade','data-shade="0"');seg([48,y,45],[212,y,45]);seg([48,y+4,45],[212,y+4,45])}
- // 工件、口袋與壓板
- slab(72,76,116,98,45,32,2,{tone:'hi'},0);recess(94,96,72,58,77,20,'iso-top',()=>{for(let i=0;i<5;i++)L(k.planOutline({x:97+i*6,y:99+i*6,w:66-i*12,d:52-i*12,r:5},57,P),'faint')});
+ // 工作台與 T 槽、工件、壓板
+ o.push('<g class="ct">');slab(48,46,164,158,33,12,3,{},.9);for(let i=0;i<6;i++){const y=62+i*25;poly([[48,y,45],[212,y,45],[212,y+4,45],[48,y+4,45]],'iso-shade','data-shade="0"');seg([48,y,45],[212,y,45]);seg([48,y+4,45],[212,y+4,45])}
+ slab(72,76,116,98,45,32,2,{tone:'hi'},0);o.push(`<g class="cp" data-v="${axes()}"></g>`);
  for(const[x,y]of[[62,126],[198,126]]){const l=x<100;slab(l?52:180,y-7,28,14,77,5,1.5);cyl(l?60:200,y,2.6,45,40,{},14);cyl(l?60:200,y,5,82,4,{},6)}
+ o.push('</g>');
  // 前方立柱與橫樑
  slab(222,24,30,44,26,150,3);D([[252,32,40],[252,60,40],[252,32,160],[252,60,160]]);vents('x',252,38,34,80,4);
- slab(8,24,244,30,176,38,3,{},1);for(const z of[184,206]){seg([8,54,z],[252,54,z]);}for(let x=16;x<246;x+=5)L(k.segment([x,54,196],[x,54,x%25==16?191:193.5],P));
- const cx=114,cy=116;slab(cx-26,54,52,14,150,70,3);slab(cx-20,68,40,14,140,76,3);screws(cx-26,54,52,14,220,4,1.2);slab(cx-16,82,32,16,150,42,2);
- cyl(cx,cy,7,100,8,{},20);cyl(cx,cy,12,108,22,{},32);L(k.knurl(cx,cy,12,110,120,30,P));cyl(cx,cy,18,130,74,{tone:'hi'},48);for(const z of[146,150,186,190])L(k.sideArc(cx,cy,18,z,P,40));cyl(cx,cy,14,204,10,{},36);for(let i=0;i<3;i++)L(k.ring(cx,cy,4+i*3.4,214,P,32));
- o.push(`<polygon points="${ps(hull([[-4,100],[4,100],[-4,58],[4,58]].flatMap(([d,z])=>[xy([cx+d*.7,cy-d*.7,z])])))}" class="mt"/>`);for(let i=0;i<8;i++)red([[cx-2.8,cy+2.8,62+i*4.6],[cx+2.8,cy-2.8,66+i*4.6]],1);
- label([200,54,200],480,60,'橫樑：X 向');label([cx+14,cy,180],80,110,'主軸：Z 向','end');label([cx+3,cy,84],70,200,'銑刀','end');label([180,170,60],560,270,'工件');label([206,196,40],520,345,'工作台：Y 向');
+ slab(8,24,244,30,176,38,3,{},1);for(const z of[184,206])seg([8,54,z],[252,54,z]);for(let x=16;x<246;x+=5)L(k.segment([x,54,196],[x,54,x%25==16?191:193.5],P));
+ const cx=130,cy=116,u=19;o.push('<g class="cs">');slab(cx-26,54,52,14,150+u,70,3);slab(cx-20,68,40,14,140+u,76,3);screws(cx-26,54,52,14,220+u,4,1.2);slab(cx-16,82,32,16,150+u,42,2);
+ o.push('<g class="cu"></g>');cyl(cx,cy,8,100+u,8,{},20);cyl(cx,cy,12,108+u,22,{},32);L(k.knurl(cx,cy,12,110+u,120+u,30,P));cyl(cx,cy,18,130+u,74,{tone:'hi'},48);for(const z of[146,150,186,190])L(k.sideArc(cx,cy,18,z+u,P,40));cyl(cx,cy,14,204+u,10,{},36);for(let i=0;i<3;i++)L(k.ring(cx,cy,4+i*3.4,214+u,P,32));
+ o.push('</g>');
+ lab([210,54,200],490,50,'橫樑：主軸走 X');lab([cx+15,cy+4,190+u],104,96,'主軸：升降 Z','s','end');lab([cx+4,cy,108],70,190,'銑刀','s','end');lab([182,170,62],560,275,'工件','t');lab([206,196,40],520,350,'工作台：走 Y','t');
 },{az:48,el:32});
+
+// ── 六軸手臂 ──（底座與工件固定；手臂 .ra 與刀路 .rp 由 app.js 的 armView() 驅動）
+fig('arm',[[-52,-46,0],[-52,46,0],[262,66,0],[262,-66,0],[0,0,238],[100,0,238]],'六軸機械手臂握著銑刀，沿拱形工件表面加工，工具垂直於表面',()=>{
+ halo(-48,-44,96,88,0);slab(-48,-44,96,88,0,9,6,{},1.2);screws(-48,-44,96,88,9,8,2.2);
+ // 工件桌
+ halo(96,-64,160,128,0);for(const[x,y]of[[102,-58],[242,-58],[102,50],[242,50]])slab(x,y,8,8,0,14,1);slab(94,-66,164,132,14,6,3,{},.8);screws(94,-66,164,132,20,6,1.4);
+ // 拱形工件：半徑 60、軸向 y、圓心 (175, 20)
+ const A=(r,y,z=0)=>Array.from({length:49},(_,i)=>{const w=i/48*Math.PI;return[175+r*Math.cos(w),y,20+r*Math.sin(w)]}),a=A(60,-48),b=A(60,48);
+ o.push(`<polygon points="${ps(hull([...a,...b].map(xy)))}" class="iso-shade" data-shade="2"/>`);
+ for(let i=0;i<48;i++){const w=(i+.5)/48*180;if(w<128)poly([a[i],a[i+1],b[i+1],b[i]],w<22?'iso-shade':w<48?'iso-shade':w<112?'iso-top':'iso-shade',`data-shade="${w<22?0:w<48?2:3}"`)}
+ poly(b,'iso-shade','data-shade="1"');for(let i=1;i<5;i++)o.push(`<polyline points="${pp(A(60-i*11,48))}" class="iso-line" data-tone="faint"/>`);
+ o.push(`<polygon points="${ps(hull([...a,...b].map(xy)))}" class="iso-line" data-tone="mid"/>`);poly(b,'iso-line','data-tone="hi"');
+ o.push(`<g class="rp" data-v="${axes()}"></g>`);cyl(0,0,36,9,10,{},48);cyl(0,0,31,19,40,{},48);L(k.sideArc(0,0,31,26,P,48));L(k.sideArc(0,0,31,52,P,48));
+ o.push('<g class="ra"></g>');
+ lab([22,22,40],88,330,'J1 基座旋轉','','end');lab([0,0,0],88,190,'J2 大臂','j2','end');lab([0,0,0],400,44,'J3 小臂','j3');lab([0,0,0],545,90,'J4–J6 腕部','w');lab([0,0,0],560,150,'工具','tool');lab([222,48,40],560,330,'工件');
+},{az:66,el:24,pad:26});
 writeFileSync('machines.js','// 由 machines.mjs 產生，請勿手動修改\nconst MACHINES='+JSON.stringify(out)+';\n');
 // 樣式：把 kit 的深淺兩套變數合成 light-dark()
 const css=k.ISO_CSS,vars=t=>Object.fromEntries([...t.matchAll(/--anatomy-([\w-]+):(#[0-9a-f]+)/g)].map(q=>[q[1],q[2]])),[dk,lt]=css.split('.iso[data-theme="light"]'),d0=vars(dk),l0=vars(lt.split('}')[0]);

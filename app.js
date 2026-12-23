@@ -1,3 +1,69 @@
+// 凸包與通用函式
+const hull2=a=>{a=[...a].sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const c=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),h=l=>{const r=[];for(const p of l){while(r.length>1&&c(r.at(-2),r.at(-1),p)<=0)r.pop();r.push(p)}r.pop();return r};return[...h(a),...h([...a].reverse())]};
+const cumul=p=>{const c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(...p[i].map((v,q)=>v-p[i-1][q])));return c};
+// 沿折線走到長度 s
+const along=(p,c,s)=>{let i=1;while(i<p.length-1&&c[i]<s)i++;const u=Math.min(1,Math.max(0,(s-c[i-1])/(c[i]-c[i-1]||1)));return{i,q:p[i].map((v,k)=>p[i-1][k]+(v-p[i-1][k])*u)}};
+const smooth=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u)};
+// CNC 模型：60 × 40 mm 口袋（圖上放大 1.2 倍），分 3 層；d 為刀具直徑 mm
+const MILL={n:3,h:20/3,top:77,pk:[94,100,72,48],up:25,memo:{},
+  plan(d){if(this.memo[d])return this.memo[d];const[x,y,w,g]=this.pk,r=d*.6,ins=[];for(let i=r;i<g/2;i+=1.4*r)ins.push(i);if(g/2-ins.at(-1)>r)ins.push(g/2-.1);
+    const p=ins.reverse().flatMap(i=>[[x+i,y+i],[x+w-i,y+i],[x+w-i,y+g-i],[x+i,y+g-i],[x+i,y+i]]),c=cumul(p),len=c.at(-1),cut=Math.min(7,Math.max(3,len/130)),one=.5+cut+.6,work=this.n*one-.6;
+    return this.memo[d]={r,p,c,len,cut,one,work,total:work+.9+2.6+.9}},
+  at(t,d){const m=this.plan(d),{p,c,len,cut,one,work,total}=m,z=k=>this.top-k*this.h;t=((t%total)+total)%total;const a=p[0],b=p.at(-1);
+    if(t>=work){const r=t-work,u=smooth((r-3.5)/.9);return{...m,k:this.n-1,done:this.n,s:null,q:[b[0]+(a[0]-b[0])*u,b[1]+(a[1]-b[1])*u,z(this.n)+(this.top+this.up-z(this.n))*smooth(r/.9)],fade:1-u,ph:'end'}}
+    const k=Math.min(this.n-1,Math.floor(t/one)),l=t-k*one;
+    if(l<.5){const from=k?z(k)+5:this.top+this.up;return{...m,k,done:k,s:0,q:[...a,from+(z(k+1)-from)*smooth(l/.5)],fade:1,ph:'z'}}
+    if(l<.5+cut){const s=(l-.5)/cut*len,{i,q}=along(p,c,s),dx=Math.abs(p[i][0]-p[i-1][0]),dy=Math.abs(p[i][1]-p[i-1][1]);return{...m,k,done:k,s,i,q:[...q,z(k+1)],fade:1,ph:dx>.01&&dy>.01?'xy':dx>.01?'x':'y'}}
+    const u=smooth((l-.5-cut)/.6);return{...m,k,done:k+1,s:null,q:[b[0]+(a[0]-b[0])*u,b[1]+(a[1]-b[1])*u,z(k+1)+5*u],fade:1,ph:'back'}}};
+function cncView(svg){const q=s=>svg.querySelector(s),cp=q('.cp'),cs=q('.cs'),ct=q('.ct'),cu=q('.cu'),v=cp.dataset.v.split(',').map(Number),S=stage(svg,cp.dataset.v),{pg}=S,[ox,oy,ax,ay,bx,by,cx,cy]=v,M=z=>`matrix(${ax} ${ay} ${bx} ${by} ${(ox+z*cx).toFixed(2)} ${(oy+z*cy).toFixed(2)})`,key=cp.id||'cn'+Math.random().toString(36).slice(2,7),[X,Y,W,H]=MILL.pk,nv='vector-effect:none',R0=[130,116,77];
+  // 直立圓柱的側面與頂面
+  const rod=(x,y,r,z0,z1,cls,ex='')=>{const c=z=>Array.from({length:24},(_,i)=>S.pt(x+r*Math.cos(i*Math.PI/12),y+r*Math.sin(i*Math.PI/12),z).split(' ').map(Number));return`<path d="M${hull2([...c(z0),...c(z1)]).map(p=>p.map(n=>n.toFixed(2)).join(' ')).join('L')}Z" class="${cls}" ${ex}/>`};
+  return(t=MILL.plan(6).total*.52,d=6)=>{const s=MILL.at(t,d),{r}=s,[x,y,z]=s.q,T=MILL.top,zk=k=>T-k*MILL.h,rr=`M${X+r} ${Y}H${X+W-r}A${r} ${r} 0 0 1 ${X+W} ${Y+r}V${Y+H-r}A${r} ${r} 0 0 1 ${X+W-r} ${Y+H}H${X+r}A${r} ${r} 0 0 1 ${X} ${Y+H-r}V${Y+r}A${r} ${r} 0 0 1 ${X+r} ${Y}Z`;
+    const pl=(D,z,ex)=>`<path d="${D}" transform="${M(z)}" ${ex}/>`,sw=s.s===null?'':'M'+[...s.p.slice(0,s.i||1),[x,y]].map(p=>p.map(n=>n.toFixed(2)).join(' ')).join('L'),stroke=(col,w=2*r)=>`fill="none" stroke-width="${w.toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" style="${nv};stroke:${col}"`;
+    const tip=Math.min(z,T),low=z<T?rod(x,y,r*.92,z,T,'mt'):'';let w=`<defs><clipPath id="${key}c">${pl(rr,T,'')}</clipPath><mask id="${key}m" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="430">${sw?pl(sw,zk(s.done),stroke('#fff')):''}</mask></defs>`,In='';
+    if(s.done)In+=pl(rr,T,'class="iso-shade" data-shade="0"')+pg([[X,Y,T],[X,Y+H,T],[X,Y+H,zk(s.done)],[X,Y,zk(s.done)]],'iso-shade','data-shade="2"')+pl(rr,zk(s.done),'class="iso-top"')+pl(rr,zk(s.done),'class="iso-line" data-tone="mid"');
+    if(sw){const a=zk(s.done);if(z<a)In+=pl(sw,a,stroke('var(--anatomy-mid)',2*r+1))+pl(sw,a,stroke('var(--anatomy-shade-0)'))+`<g mask="url(#${key}m)">${pl(sw,a-MILL.h,stroke('var(--anatomy-top)'))}${s.done?'':low}</g>`}
+    if(s.done)In+=low;
+    w+=s.done?`<g clip-path="url(#${key}c)">${In}</g>`+pl(rr,T,'class="iso-line" data-tone="hi"'):In;
+    if(s.ph=='end'){const c=(a,b,i,j)=>`M${a+i*r} ${b}A${r} ${r} 0 0 ${i*j>0?0:1} ${a} ${b+j*r}L${a} ${b}Z`;w+=pl(c(X,Y,1,1)+c(X+W,Y,-1,1)+c(X,Y+H,1,-1)+c(X+W,Y+H,-1,-1),T,'class="mr" stroke-width="2.5" style="fill:var(--anatomy-red)"')}
+    cp.innerHTML=w;cp.setAttribute('opacity',s.fade.toFixed(3));
+    const dt=S.by(0,R0[1]-y,0),ds=S.by(x-R0[0],0,z-R0[2]),tr=v=>`translate(${v.map(c=>c.toFixed(2)).join(' ')})`,b=R0[2]+T-tip;ct.setAttribute('transform',tr(dt));cs.setAttribute('transform',tr(ds));
+    // 露出工件上方的刀身，斜線表示旋轉
+    let u=rod(R0[0],R0[1],r*.92,b,119,'mt');const ph=(t*2.2%1)*7;for(let q=b-2+ph%7;q<116;q+=7){const p=e=>S.pt(R0[0]+r*.65*e,R0[1]-r*.65*e,Math.min(119,Math.max(b,q+(e>0?5:0))));u+=`<path d="M${p(-1)}L${p(1)}" class="mr" stroke-width="1"/>`}cu.innerHTML=u;
+    S.labels({s:ds,t:dt});const n=`第 ${s.k+1}／${MILL.n} 層：`;
+    return s.ph=='end'?`完成：紅色內角銑不到，圓角半徑 ${(d/2).toFixed(1)} mm`:n+{z:'Z 向下刀',x:'X 向切削，主軸移動',y:'Y 向切削，工作台移動',xy:'X、Y 同時移動，換到外圈',back:'抬刀，回到起點'}[s.ph]}}
+// 六軸手臂：腕心由 J1–J3 的反運動學求出，工具方向沿曲面法線
+const ARM=(()=>{const a=14,h=88,L2=125,L3=135,tl=52,c=[175,20],R=60,V=62,rad=Math.PI/180,path=[];
+  [-33,-11,11,33].forEach((y,n)=>{for(let i=0;i<=30;i++){const u=n%2?i/30:1-i/30;path.push([(48+u*78)*rad,y])}});
+  const pos=([w,y])=>[c[0]+R*Math.cos(w),y,c[1]+R*Math.sin(w)],P3=path.map(pos),cum=cumul(P3),len=cum.at(-1),work=len/V,total=work+.8+1.6+1.8;
+  const ik=(p,N,up=0)=>{const W=p.map((v,i)=>v+N[i]*(tl+up)),j1=Math.atan2(W[1],W[0]),u=Math.hypot(W[0],W[1])-a,v=W[2]-h,D=Math.hypot(u,v),e=Math.acos((L2*L2+D*D-L3*L3)/(2*L2*D)),j2=Math.atan2(v,u)+e,eu=a+L2*Math.cos(j2),ez=h+L2*Math.sin(j2),j3=Math.atan2(W[2]-ez,u+a-eu);return{W,j1,j2,j3,D,E:[eu,ez],u:u+a}};
+  const at=t=>{t=((t%total)+total)%total;let w,up=0,s=len,phase='cut';const end=path.at(-1),st=path[0];
+    if(t<work){s=t*V;w=along(path,cum,s).q}else{const r=t-work;up=34*smooth(r/.8);w=end;phase=r<2.4?'done':'back';if(r>2.4){const u=smooth((r-2.4)/1.8);w=end.map((v,i)=>v+(st[i]-v)*u);up=34*(1-smooth((r-3.4)/.8))}}
+    const N=[Math.cos(w[0]),0,Math.sin(w[0])],p=pos(w);return{s,p,N,up,phase,tip:p.map((v,i)=>v+N[i]*up),...ik(p,N,up),fade:phase=='back'?1-smooth((t-work-2.4)/.8):1}};
+  return{a,h,L2,L3,tl,P3,cum,len,work,total,at}})();
+function armView(svg){const rp=svg.querySelector('.rp'),ra=svg.querySelector('.ra'),S=stage(svg,rp.dataset.v),v=rp.dataset.v.split(',').map(Number),[,,ax,ay,bx,by,cx,cy]=v,sub=(a,b)=>a.map((q,i)=>q-b[i]),add=(a,b,k=1)=>a.map((q,i)=>q+b[i]*k),X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],unit=a=>{const l=Math.hypot(...a);return a.map(q=>q/l)};
+  let V=unit(X([ax,bx,cx],[ay,by,cy]));if(V[2]<0)V=V.map(q=>-q);const px=Math.hypot(ax,bx,cx),scr=p=>S.pt(...p).split(' ').map(Number),d2=a=>'M'+a.map(p=>p.map(n=>n.toFixed(2)).join(' ')).join('L')+'Z';
+  // 凸柱：多邊形 f 沿 e 拉伸；只畫朝向觀者的面，邊線用投影外輪廓
+  const solid=(f,e,{tone='mid',cap='',red=0}={})=>{const g=f.map(p=>add(p,e)),mid=f.reduce((s,p)=>add(s,p,1/f.length),[0,0,0]),face=(p,n,c)=>{if(dot(n,V)<=0)return'';if(red)return S.pg(p,'',`fill="var(--anatomy-red)"`);const m=unit(n),k=Math.min(3,Math.max(0,Math.round(Math.atan2(m[1],m[0])/(Math.PI/2)*3)));return m[2]>.72||c?S.pg(p,'iso-top'):S.pg(p,'iso-shade',`data-shade="${m[2]>.35?3:k}"`)};
+    let w=`<path d="${d2(hull2([...f,...g].map(scr)))}" class="iso-shade" data-shade="1"/>`;for(let i=0;i<f.length;i++){const a=f[i],b=f[(i+1)%f.length],m=add(a.map((q,j)=>(q+b[j])/2),mid,-1);let n=X(sub(b,a),e);if(dot(n,m)<0)n=n.map(q=>-q);w+=face([a,b,add(b,e),add(a,e)],n)}
+    const near=dot(e,V)>0?g:f;w+=face(near,dot(e,V)>0?e:e.map(q=>-q),1);return w+`<path d="${d2(hull2([...f,...g].map(scr)))}" class="iso-line" data-tone="${tone}"/>`+S.pg(near,'iso-line','data-tone="mid"')};
+  const ring=(c,n,r,N=28)=>{const u=unit(Math.abs(n[2])>.9?X(n,[0,1,0]):X(n,[0,0,1])),w=X(unit(n),u);return Array.from({length:N},(_,i)=>{const q=i/N*2*Math.PI;return c.map((v,j)=>v+r*(Math.cos(q)*u[j]+Math.sin(q)*w[j]))})};
+  const base=ARM.at(ARM.total*.5);
+  return(t=ARM.total*.5)=>{const s=ARM.at(t),c=Math.cos(s.j1),n=Math.sin(s.j1),nn=[-n,c,0],A=(u,z,o)=>[u*c-o*n,u*n+o*c,z],cir=(u,z,r)=>Array.from({length:24},(_,i)=>[u+r*Math.cos(i*Math.PI/12),z+r*Math.sin(i*Math.PI/12)]),plate=(pts,o0,o1,op)=>solid(hull2(pts).map(([u,z])=>A(u,z,o0)),nn.map(q=>q*(o1-o0)),op),Sh=[ARM.a,ARM.h],E=s.E,Wr=[s.u,s.W[2]],mix=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
+    // 刀路：走過的留細線，剛加工的用紅色
+    const f=along(ARM.P3,ARM.cum,s.s),done=[...ARM.P3.slice(0,f.i),f.q],m=s.phase=='cut'?1:0;let far=0,hot='';for(let i=done.length-1;i>0&&far<60;i--){const l=Math.hypot(...sub(done[i],done[i-1]));if(m)hot+=`<path d="${S.line([done[i],done[i-1]])}" class="mr" stroke-width="3" opacity="${(1-far/60).toFixed(2)}"/>`;far+=l}
+    rp.innerHTML=`<g opacity="${s.fade.toFixed(3)}"><path d="${S.line(ARM.P3)}" class="iso-line" data-tone="lo" stroke-dasharray="3 3"/><path d="${S.line(done)}" class="mk"/>${hot}</g>`;
+    const ax2=s.N,at=k=>add(s.W,ax2,-k),rod=(r,a,b,op)=>solid(ring(at(a),ax2,r),ax2.map(q=>-q*(b-a)),op),wp=scr(s.W);let w='';
+    w+=solid(ring([0,0,59],[0,0,1],28,36),[0,0,5])+plate([[-22,64],[34,64],...cir(...Sh,23)],-16,16);
+    // 工具在腕部後方，先畫
+    w+=rod(2.6,38,ARM.tl,{red:1})+rod(4.5,33,38)+rod(9,16,33)+rod(11,9,16);
+    w+=plate([...cir(...mix(E,Wr,.12),15),...cir(...Wr,9)],-10,10)+plate(cir(...E,20),-16,16);
+    w+=`<circle cx="${wp[0]}" cy="${wp[1]}" r="${(12.5*px).toFixed(2)}" class="iso-top"/><circle cx="${wp[0]}" cy="${wp[1]}" r="${(12.5*px).toFixed(2)}" class="iso-line" data-tone="hi"/>`+plate(cir(...Wr,5),11,14);
+    w+=plate([...cir(...Sh,22),...cir(...E,17)],16,30,{tone:'hi'})+plate(cir(...Sh,13),30,35)+plate(cir(...E,10),30,35);
+    for(const[u,z,r]of[[...Sh,8],[...E,6]])for(let i=0;i<6;i++){const p=scr(A(u+r*Math.cos(i*Math.PI/3+s.j2),z+r*Math.sin(i*Math.PI/3+s.j2),35));w+=`<circle cx="${p[0]}" cy="${p[1]}" r=".9" class="md"/>`}
+    ra.innerHTML=w;const at0=S.pt(0,0,0).split(' ').map(Number),mv=p=>{const q=scr(p);return[q[0]-at0[0],q[1]-at0[1]]};
+    S.labels({j2:mv(A(...mix(Sh,E,.45),30)),j3:mv(A(...mix(E,Wr,.45),10)),w:mv(add(s.W,V,8)),tool:mv(at(25))});
+    const g=q=>(q*180/Math.PI).toFixed(0).replace('-','−')+'°';return`J1 ${g(s.j1)}、J2 ${g(s.j2)}、J3 ${g(s.j3-s.j2)}，${{cut:'工具垂直於曲面',done:'完成，工具退開',back:'回到起點'}[s.phase]}`}}
 // 光固化模型：18 層（層厚放大），零件是下方控制項設定的空心球；holes 0–2
 const SLA={n:18,h:4.5,film:68,level:86,R:36,cure:.6,lift:.4,low:.5,up:12,rise:1.3,drain:3,fade:.6,down:1.4,
   total(){return this.n*1.5+this.rise+this.drain+this.fade+this.down},
@@ -17,7 +83,7 @@ function slaView(svg){const q=s=>svg.querySelector(s),sv=q('.sv'),sp=q('.sp'),sg
       if(s.length>1)w+=pg(F(s[0][1],s[1][0],z0,z1),'iso-shade','data-shade="0"')}
     return w+s.map(([a,b])=>pg(F(a,b,z0,z1),'iso-top')+pg(F(a,b,z0,z1),'iso-line','data-tone="mid"')).join('')};
   const red=(j,ri,holes,o)=>o<.01?'':SLA.solid(j,ri,holes).map(([a,b])=>pg(F(a,b,-(j+1)*SLA.h,-j*SLA.h),'',`fill="var(--anatomy-red)" opacity="${o.toFixed(3)}"`)).join('');
-  return(t,d=50,wall=2,holes=2)=>{const s=SLA.at(t,holes),ri=Math.max(0,SLA.R*(1-wall/(d/2))),{h,film,level,n}=SLA,k=s.k,bot=s.z-(k+1)*h;
+  return(t=SLA.total()*.55,d=50,wall=2,holes=2)=>{const s=SLA.at(t,holes),ri=Math.max(0,SLA.R*(1-wall/(d/2))),{h,film,level,n}=SLA,k=s.k,bot=s.z-(k+1)*h;
     // 樹脂、光源與遮光螢幕
     let w=pg([[30,50,level],[120,50,level],[120,Y,level],[30,Y,level]],'mf')+pg(F(-45,45,film,level),'mf')+`<path d="${line([[30,50,level],[30,Y,level],[120,Y,level]])}" class="mr" stroke-width=".8"/><path d="${line([[30,Y,film],[120,Y,film]])}" class="iso-line" data-tone="hi"/>`;
     w+=pg(F(-45,45,62,66),'','fill="var(--anatomy-mid)"');if(s.light){w+=pg(F(-45,45,19.6,62),'',`fill="var(--anatomy-red)" opacity="${(.2*s.light).toFixed(3)}"`)+SLA.solid(k,ri,holes).map(([a,b])=>pg(F(a,b,62,film),'',`fill="var(--anatomy-red)" opacity="${s.light.toFixed(3)}"`)).join('')}
@@ -34,10 +100,10 @@ function slaView(svg){const q=s=>svg.querySelector(s),sv=q('.sv'),sp=q('.sp'),sg
     const e=S.by(0,0,s.z),f=S.by(0,0,s.z-100),tr=v=>`translate(${v.map(c=>c.toFixed(2)).join(' ')})`;sp.setAttribute('transform',tr(e));sp.setAttribute('opacity',s.alpha.toFixed(3));sg.setAttribute('transform',tr(f));S.labels({p:f});S.L[2].g.setAttribute('opacity',(s.alpha*Math.min(1,Math.max(0,(k+s.cured-8)))).toFixed(3));
     return s.back||s.alpha<1?'取下零件，準備下一次列印':s.out?(s.hang?['列印完成：樹脂封在空腔裡','列印完成：只有一孔，樹脂排不乾淨','列印完成：樹脂排出，空腔清空'][holes]:'列印完成，平台升起'):`第 ${k+1}／${n} 層：${['曝光固化','抬升，與離型膜剝離','降回，樹脂補入'][s.phase]}`}}
 // 由 E1、E2 產生條目，組成目錄、連結與換頁
-const CH=['形狀的語言','建模方法','從模型到檔案','切割與切削','加法製造','成形與組裝','驗證'],CHE=['Geometry','Modelling','Files','Cutting','Additive','Assembly','Checking'];
-const OLD={curvature:[0,'高斯曲率與可展性','這個曲面能攤平嗎？'],layer:[4,'切層與層高','為什麼會有階梯紋？'],joint:[5,'板材接榫','為什麼插不進去？']};
-const ENT=Object.fromEntries([...E1,...E2].map(e=>[e.id,e]));
-const ORDER='repr cont curvature water sweep flow panel unit mesh layers fit kerf laser cnc safe three layer over orient resin unroll joint waffle stack'.split(' ');
+const CH=['形狀的語言','建模方法','從模型到檔案','雷射加工','CNC 加工','加法製造','機械手臂','成形與組裝','驗證'],CHE=['Geometry','Modelling','Files','Laser','CNC','Additive','Robotics','Assembly','Checking'];
+const OLD={curvature:[0,'高斯曲率與可展性','這個曲面能攤平嗎？'],layer:[5,'切層與層高','為什麼會有階梯紋？'],joint:[7,'板材接榫','為什麼插不進去？']};
+const ENT=Object.fromEntries([...E1,...E2,...E3].map(e=>[e.id,e]));
+const ORDER='repr cont curvature water sweep flow panel unit mesh layers fit kerf laser safe cnc feeds scallop hold three layer over orient resin robot rproc tcp hotwire rsafe unroll joint waffle stack'.split(' ');
 const INFO=Object.fromEntries(ORDER.map(i=>[i,OLD[i]||[ENT[i].ch,ENT[i].t,ENT[i].qs]]));
 const ID=Object.fromEntries(ORDER.map(i=>[INFO[i][1],i]));
 const main=document.querySelector('main'),svgO=(id,al)=>`<svg id="${id}" viewBox="0 0 420 330" role="img" aria-label="${al}"></svg>`;
@@ -56,7 +122,7 @@ for(const e of Object.values(ENT)){
 <section><h3>三系怎麼用</h3><dl class="use">${['工業設計','室內設計','建築'].map((d,n)=>`<dt>${d}</dt><dd>${e.use[n]}</dd>`).join('')}</dl></section></div>
 <div class="foot"><div><b>可用工具</b>　${e.tool}</div><div><b>相關條目</b>　<span class="lk">${e.link.replaceAll('|','、')}</span></div><details><summary>課堂提問：${e.q}</summary>${e.a}</details></div></div></div>`;
   main.append(a);
-  let hero='';const draw=()=>{const o=e.draw(st);$(i('a-fig')).innerHTML=o.a;$(i('b-fig')).innerHTML=o.b;o.r.forEach((t,n)=>$(i('r'+n)).textContent=t);$(i('say')).textContent=o.s;const h=o.hero||e.hero;if(h&&h!==hero){$(i('hero')).innerHTML=machine(hero=h);if(h=='sla')slaView($(i('hero')).firstElementChild)(SLA.total()*.55)}for(const c of e.ctl)if(!Array.isArray(c[2]))$(i(c[0])+'-o').textContent=c[5+1](st[c[0]])};
+  let hero='';const draw=()=>{const o=e.draw(st);$(i('a-fig')).innerHTML=o.a;$(i('b-fig')).innerHTML=o.b;o.r.forEach((t,n)=>$(i('r'+n)).textContent=t);$(i('say')).textContent=o.s;const h=o.hero||e.hero;if(h&&h!==hero){$(i('hero')).innerHTML=machine(hero=h);const v={sla:slaView,cnc:cncView,arm:armView}[h];if(v)v($(i('hero')).firstElementChild)()}for(const c of e.ctl)if(!Array.isArray(c[2]))$(i(c[0])+'-o').textContent=c[5+1](st[c[0]])};
   a.addEventListener('input',ev=>{const t=ev.target,k=(t.type=='radio'?t.name:t.id).slice(e.id.length+1);if(!(k in st))return;st[k]=t.type=='radio'?+t.dataset.v:+t.value;draw()});
   a.querySelectorAll('button.tc').forEach(b=>b.onclick=()=>{const v={...def,...e.trio[b.dataset.n][0]};for(const k in v){const r=$(i(k)+v[k]),x=r&&r.type=='radio'?r:$(i(k));if(x.type=='radio')x.checked=true;else x.value=v[k];st[k]=v[k];x.dispatchEvent(new Event('input',{bubbles:true}))}$(i('a-fig')).scrollIntoView({block:'center'})});
   draw();
@@ -140,23 +206,23 @@ const LAS=(()=>{const arc=(x,y,r,a,b,n)=>Array.from({length:n+1},(_,i)=>{const w
     return s.cut?`切穿${LAS.P[s.cut.k].name}，雷射開啟`:s.lift?(order?'零件已位移，孔偏了':'取出零件，孔位正確'):'移動中，雷射關閉'};
   const pl=player(box,'l',{draw,total:()=>LAS.at(0,order).total,pose:.6},'<fieldset><legend>切割順序</legend><label for="lord0"><input type="radio" name="lorder" id="lord0" checked>先切內孔</label><label for="lord1"><input type="radio" name="lorder" id="lord1">先切外框</label></fieldset>');
   for(const i of['lord0','lord1'])$(i).addEventListener('input',()=>{const n=$('lord1').checked?1:0;if(n===order)return;order=n;$('lpos').value=0;pl.scale(0);pl.draw()})})();
-// 總清單、分類頁籤、側邊清單與搜尋
+// 分類頁、頁籤、側邊清單與搜尋；沒有指定時顯示第一類
 const EN=i=>$(i).querySelector('.head h2 span').textContent,USED=CH.map((c,n)=>[c,n,ORDER.filter(i=>INFO[i][0]==n)]).filter(c=>c[2].length);
 $('tocg').innerHTML=USED.map(([c,n,l])=>`<section data-c="${n}"><h2>${c}<small>${CHE[n]}</small></h2><div class="ig">${l.map(i=>`<a href="#${i}" data-i="${i}"><svg viewBox="0 0 420 330" aria-hidden="true"></svg><span><b>${INFO[i][1]}</b><small>${EN(i)}</small><span>${INFO[i][2]}</span></span></a>`).join('')}</div></section>`).join('');
-$('tabs').innerHTML=`<a href="#all">總清單<small>All</small></a>`+USED.map(([c,n])=>`<a href="#ch-${n}">${c}<small>${CHE[n]}</small></a>`).join('');
+$('tabs').innerHTML=USED.map(([c,n])=>`<a href="#ch-${n}">${c}<small>${CHE[n]}</small></a>`).join('');
 $('list').innerHTML=USED.map(([c,,l])=>`<h3>${c}</h3>`+l.map(i=>`<a href="#${i}">${INFO[i][1]}<small>${EN(i)}</small></a>`).join('')).join('');
 const TEXT=Object.fromEntries(ORDER.map(i=>[i,(INFO[i].slice(1).join(' ')+EN(i)+$(i).querySelector('.head>p').textContent+$(i).querySelector('.foot').textContent).toLowerCase()]));
-function route(){const h=location.hash.slice(1),on=ORDER.includes(h)?h:'',ch=h.startsWith('ch-')?h.slice(3):'',n=ORDER.indexOf(on);if(ch)$('q').value='';const q=$('q').value.trim().toLowerCase();
+function route(){const h=location.hash.slice(1),on=ORDER.includes(h)?h:'',n=ORDER.indexOf(on);if(h.startsWith('ch-'))$('q').value='';const q=$('q').value.trim().toLowerCase(),ch=h.startsWith('ch-')?h.slice(3):q?'':'0';
   ORDER.forEach(i=>$(i).hidden=i!==on);$('toc').hidden=!!on;$('nav').hidden=!on;
   for(const[id,to]of[['pv',ORDER[n-1]],['nx',ORDER[n+1]]]){$(id).hidden=!on||!to;if(to)$(id).href='#'+to}
   let c=0;document.querySelectorAll('#tocg section').forEach(s=>{let m=0;s.querySelectorAll('a').forEach(a=>{const ok=(!ch||ch==s.dataset.c)&&(!q||TEXT[a.dataset.i].includes(q));a.hidden=!ok;m+=ok});s.hidden=!m;c+=m});
-  $('cnt').textContent=c?`${q?'找到':ch?CH[ch]:'全部'} ${c} 條，點選可看圖例、常見錯誤與三系用法`:'沒有符合的條目，請換個關鍵字';
-  const tab=on?'#ch-'+INFO[on][0]:ch?'#ch-'+ch:'#all';for(const a of document.querySelectorAll('#tabs a,#list a'))a.getAttribute('href')==(a.closest('#tabs')?tab:'#'+on)?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');
+  $('cnt').textContent=c?`${q?'找到':CH[ch]} ${c} 條，點選可看圖例、常見錯誤與三系用法`:'沒有符合的條目，請換個關鍵字';
+  const tab='#ch-'+(on?INFO[on][0]:ch);if(on){$('bk').href=tab;$('bk').textContent='回「'+CH[INFO[on][0]]+'」'}for(const a of document.querySelectorAll('#tabs a,#list a'))a.getAttribute('href')==(a.closest('#tabs')?tab:'#'+on)?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');
   if(on){const l=$('list'),x=l.querySelector('[aria-current]');l.scrollTop=x.offsetTop-l.clientHeight/2}
-  const T=$('tabs'),cur=T.querySelector('[aria-current]');T.scrollLeft=cur.offsetLeft-T.offsetLeft-(T.clientWidth-cur.offsetWidth)/2;
+  const T=$('tabs'),cur=T.querySelector('[aria-current]');T.scrollLeft=!cur?0:cur.offsetLeft-T.offsetLeft-(T.clientWidth-cur.offsetWidth)/2;
   document.title=on?INFO[on][1]+'｜CAD/CAM 圖鑑':'CAD/CAM 圖鑑';document.querySelectorAll('.scroll').forEach(d=>d.scrollLeft=(d.scrollWidth-d.clientWidth)/2)}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
-$('q').oninput=()=>{if(ORDER.includes(location.hash.slice(1))||location.hash.startsWith('#ch-'))history.replaceState(null,'','#all');route()};
+$('q').oninput=()=>{if(ORDER.includes(location.hash.slice(1))||location.hash.startsWith('#ch-'))history.replaceState(null,'','#');route()};
 $('up').onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});addEventListener('scroll',()=>$('up').hidden=scrollY<600,{passive:true});
 // Claude 的頁面檢視器不能下載檔案
 if(/claude/.test(location.hostname))$('pdf').hidden=true;
@@ -165,3 +231,6 @@ const thumbs=()=>document.querySelectorAll('#tocg a').forEach(a=>a.firstElementC
 // 光固化動畫接上該頁的外徑、壁厚與開孔數量
 (()=>{const box=$('resin-hero'),view=slaView(box.firstElementChild),v=k=>+$('resin-'+k).value,pl=player(box,'s',{draw:t=>view(t,v('d'),v('w'),v('k')),total:()=>SLA.total(),pose:.55},'<button type="button" id="send">看列印結束</button>');
   $('resin').addEventListener('input',e=>{if(e.target.id!='spos')requestAnimationFrame(pl.draw)});$('send').onclick=()=>pl.seek((SLA.n*1.5+.2)/SLA.total())})();
+$('cnc-hero').innerHTML&&(()=>{const box=$('cnc-hero'),view=cncView(box.firstElementChild),d=()=>+$('cnc-d').value,pl=player(box,'c',{draw:t=>view(t,d()),total:()=>MILL.plan(d()).total,pose:.52},'<button type="button" id="cend">看完成的口袋</button>');
+  let was=d();$('cnc').addEventListener('input',e=>{if(e.target.id=='cpos')return;const n=d();if(n!==was){pl.scale(MILL.plan(n).total/MILL.plan(was).total);was=n}pl.draw()});$('cend').onclick=()=>{const p=MILL.plan(d());pl.seek((p.work+1)/p.total)}})();
+(()=>{const box=$('robot-hero');player(box,'r',{draw:armView(box.firstElementChild),total:()=>ARM.total,pose:.5})})();

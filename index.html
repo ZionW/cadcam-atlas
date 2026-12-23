@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>CAD/CAM 圖鑑</title>
-<meta name="claude:search" content="電腦輔助設計與製造圖鑑第一批 24 條，供建築、室內與工業設計教學使用。涵蓋曲面、建模、檔案、雷切、CNC、3D 列印、組裝與誤差。讀者從目錄進入條目，拖動參數看結果，並查看常見錯誤與三系用法。三支機台動畫。">
+<meta name="claude:search" content="電腦輔助設計與製造圖鑑 32 條，供建築、室內與工業設計教學使用。涵蓋曲面、建模、檔案、雷切、CNC、3D 列印、機械手臂、組裝與誤差。讀者從目錄進入條目，拖動參數看結果，並查看常見錯誤與三系用法。五支機台動畫。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="machines.css">
 <style>
@@ -61,19 +61,19 @@ body{font-size:9.5pt;line-height:1.5}.band{padding:0}.cover{padding:10mm}.cover,
 .trio{grid-template-columns:repeat(3,1fr);gap:4mm;margin-bottom:4mm}.trio .tc,.trio button{display:block;padding:2mm}.trio svg{max-height:30mm}.trio b{font-size:10pt}.trio span,figcaption,.read dt,.foot{font-size:8.5pt}
 .cols{grid-template-columns:repeat(3,1fr);gap:5mm}li{margin-bottom:3px}.use dd{margin-bottom:3px}.foot{grid-template-columns:1fr 1fr;margin-top:3mm;padding-top:2mm}.strip{grid-template-columns:7fr 5fr;gap:5mm;margin-bottom:3mm}
 main>article[hidden],#toc[hidden],#tocg [hidden]{display:block!important}.cover{display:block;break-after:avoid!important}#ai,#hd,aside,.nav,.play,#ft,#up,#cnt,.ig svg{display:none!important}.wrap{display:block}.in{max-width:none}.stage{border:0}.figs figure>svg,.hero>.scroll,.strip figure>svg{border:0;background:none;padding:0}.ctl>*{background:none;padding:0}.head h2 span{font-size:10.5pt}.head>p{margin:0}.ch{font-size:10pt}.cover{break-after:auto!important;padding:6mm}#toc{break-after:page;padding-top:6mm}#tocg{columns:3;column-gap:6mm}#tocg section{break-inside:avoid;margin-bottom:3mm}#tocg h2{font-size:12pt;margin:0}#tocg h2 small{font-size:7.5pt;margin-left:2mm}.ig{display:block;padding:0}.ig a{display:block;padding:1.2mm 0;min-height:0}.ig b{font-size:9pt}.ig small{display:none}.ig span span{font-size:7.5pt;margin:0;line-height:1.35}
-.hero{margin-bottom:2mm}.hero svg{min-width:0;width:auto;max-width:100%;max-height:56mm;margin:auto}.hs{zoom:.95}#layer .hero svg{max-height:47mm}#layer .figs svg{max-height:35mm!important}fieldset{display:flex;gap:4mm;align-items:baseline}fieldset label{min-height:0;font-weight:700}legend{float:left}.hero figcaption{text-align:center}.hs .figs svg{max-height:38mm}.hs .trio svg{max-height:15mm}.hs .cols,.hs li{line-height:1.4}.figs svg{max-height:58mm}
+.hero{margin-bottom:2mm}.hero svg{min-width:0;width:auto;max-width:100%;max-height:56mm;margin:auto}.hs{zoom:.95}#layer .hero svg{max-height:47mm}#layer .figs svg{max-height:35mm!important}fieldset{display:flex;gap:4mm;align-items:baseline}fieldset label{min-height:0;font-weight:700;white-space:nowrap}legend{float:left}.hero figcaption{text-align:center}.hs .figs svg{max-height:38mm}.hs .trio svg{max-height:15mm}.hs .cols,.hs li{line-height:1.4}.figs svg{max-height:58mm}
 .cover .in{display:grid;gap:8mm;align-items:center}.cover p{margin-top:4mm}.cover svg{min-width:0}.cover figure{order:0}article:last-child{break-after:auto}.figs svg,.trio svg{width:auto;max-width:100%;margin:auto}#joint .figs svg{max-height:40mm}#joint .trio svg{max-height:20mm}#joint .strip{grid-template-columns:5fr 7fr}#joint .stage p:last-child{display:none}#joint .cols,#joint li{line-height:1.42}}
 </style></head><body>
 
 <p id="ai" role="note">本站內容由 AI 協助編寫，可能有錯。板材、切縫、樹脂與機台數值都是常見值，尚未在實機驗證，授課與操作前請以校內設備的規定和實測為準。</p>
-<header id="hd"><div><h1>CAD/CAM 圖鑑</h1><p>24 條，每條都有可操作的圖例。給建築、室內設計與工業設計的學生。更新日期 2026-12-23</p></div>
+<header id="hd"><div><h1>CAD/CAM 圖鑑</h1><p>32 條，每條都有可操作的圖例。給建築、室內設計與工業設計的學生。更新日期 2026-12-23</p></div>
 <a class="btn" id="pdf" href="cadcam-atlas.pdf">下載 PDF</a>
 <input id="q" type="search" placeholder="搜尋條目、英文名稱、問題或軟體" aria-label="搜尋條目" autocomplete="off">
 <nav id="tabs" aria-label="分類"></nav></header>
 <section class="cover"><div class="in"><div><h1>CAD/CAM 圖鑑</h1><p>給建築、室內設計與工業設計的學生：設計時選的形狀，會在製造時變成什麼後果。</p><p>本站內容由 AI 協助編寫，可能有錯。板材、切縫、樹脂與機台數值都是常見值，尚未在實機驗證，授課與操作前請以校內設備的規定和實測為準。</p></div><figure><div id="cv"></div><figcaption>FDM 列印機，外罩已移除。線材由料盤進入擠出機，在噴嘴熔化後逐層堆疊。</figcaption></figure></div></section>
 <div class="wrap"><aside aria-label="條目清單" id="list"></aside><div>
-<section id="toc" aria-label="總清單"><p id="cnt" aria-live="polite"></p><div id="tocg"></div></section>
-<nav class="nav" id="nav" aria-label="換條目" hidden><a class="btn" href="#all">回總清單</a><a class="btn" id="pv">上一條</a><a class="btn" id="nx">下一條</a></nav>
+<section id="toc" aria-label="分類條目"><p id="cnt" aria-live="polite"></p><div id="tocg"></div></section>
+<nav class="nav" id="nav" aria-label="換條目" hidden><a class="btn" id="bk"></a><a class="btn" id="pv">上一條</a><a class="btn" id="nx">下一條</a></nav>
 <main>
 <article id="curvature">
 <div class="band"><div class="in head"><div><p class="ch">形狀的語言</p><h2>高斯曲率與可展性<span>Gaussian curvature and developability</span></h2></div>
@@ -147,7 +147,7 @@ main>article[hidden],#toc[hidden],#tocg [hidden]{display:block!important}.cover{
 <footer id="ft"><p>本站內容由 AI 協助編寫，可能有錯。板材、切縫、樹脂與機台數值都是常見值，尚未在實機驗證，授課與操作前請以校內設備的規定和實測為準。</p><p>幾何圖形由公式計算，沒有使用 AI 生圖。動畫的速度、層厚與偏移經過調整，方便觀看。</p><p>軟體名稱與商標屬各自的公司所有，本圖鑑為非官方教學資料。等角機台圖使用 anatomy 繪圖工具（MIT 授權）產生。</p></footer>
 <button type="button" id="up" aria-label="回到最上層" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
 
-<script src="geometry.js"></script><script src="machines.js"></script><script src="kit.js"></script><script src="entries-1.js"></script><script src="entries-2.js"></script><script src="app.js"></script>
+<script src="geometry.js"></script><script src="machines.js"></script><script src="kit.js"></script><script src="entries-1.js"></script><script src="entries-2.js"></script><script src="entries-3.js"></script><script src="app.js"></script>
 <script>
 {
 const val=i=>+$(i).value,put=(i,t)=>$(i).textContent=t;

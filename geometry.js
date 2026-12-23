@@ -33,6 +33,11 @@ const Geo = {
   excess: pet => pet.reduce((s, p) => s + p.at(-1), 0) / (2 * Math.PI) - 1,
   // 層高 h、表面與水平夾角 deg：階差高度與階寬
   layer(h, deg) { const r = deg * Math.PI / 180; return { cusp: h * Math.cos(r), step: deg >= 90 ? 0 : h / Math.tan(r) } },
+  // 每刃進給；球刀直徑 d、步距 e 的殘留高度；半徑 r、弦長 s 的弦高；ISO 13855 簡化式（走路 1600 mm/s，穿越量 850 mm）
+  chip: (n, z, f) => f / n / z,
+  scallop: (d, e) => e >= d ? d / 2 : d / 2 - Math.sqrt(d * d / 4 - e * e / 4),
+  sag2: (r, s) => r - Math.sqrt(Math.max(0, r * r - s * s / 4)),
+  safe: t => 1600 * t + 850,
   // 沿線切割：槽寬增加一個切縫寬；gap>0 為間隙，<0 為過盈
   joint(t, k, w) { return { slot: w + k, gap: w + k - t } },
   slotFor: (t, k, gap) => t - k + gap,

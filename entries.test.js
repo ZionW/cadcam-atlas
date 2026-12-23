@@ -1,8 +1,8 @@
 // 每條在預設值與所有控制項的極端組合下，都不能出現 NaN / undefined，且版型欄位齊全
 const fs=require('fs'),vm=require('vm'),A=require('assert');
-const files=['geometry.js','machines.js','kit.js','entries-1.js','entries-2.js'].filter(f=>fs.existsSync(f));
+const files=['geometry.js','machines.js','kit.js','entries-1.js','entries-2.js','entries-3.js'].filter(f=>fs.existsSync(f));
 const ctx=vm.createContext({console});
-const E=vm.runInContext(files.map(f=>fs.readFileSync(f,'utf8')).join('\n')+'\n;[...E1,...(typeof E2=="undefined"?[]:E2)]',ctx);
+const E=vm.runInContext(files.map(f=>fs.readFileSync(f,'utf8')).join('\n')+'\n;[...E1,...E2,...E3]',ctx);
 let n=0;
 for(const e of E){
   const def={},opt=e.ctl.map(c=>{const r=Array.isArray(c[2]);def[c[0]]=r?c[3]:c[5];return r?c[2].map((_,i)=>i):[c[2],c[3],c[5]]});

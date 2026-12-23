@@ -13,4 +13,8 @@ const SLA=eval('('+src.match(/const SLA=(\{[\s\S]*?\}\});\nfunction slaView/)[1]
 {const T=SLA.total();for(const q of[0,1,2]){let p=SLA.at(0,q);for(let t=.01;t<T;t+=.01){const s=SLA.at(t,q);a(Math.abs(s.z-p.z)<2,'跳動 '+t);if(!s.back)a(s.z-(s.k+1)*SLA.h>=SLA.film-1e-6,'撞膜 '+t);if(s.light)a(Math.abs(s.z-(s.k+1)*SLA.h-SLA.film)<1e-6,'曝光時要貼膜');p=s}
  a(Math.abs(SLA.at(T-1e-4,q).z-SLA.at(0,q).z)<.1);a.equal(SLA.at(SLA.n*1.5+SLA.rise+SLA.drain-.01,q).flow>.8,q>0)}
  for(const ri of[0,18,33])for(let j=0;j<SLA.n;j++)for(const[x,y]of SLA.solid(j,ri,2))a(x<y&&Math.abs(x)<=36&&y<=36,'層 '+j)}
+// CNC：刀具不出口袋、不跳動；手臂：腕部距離在臂展內、關節連續、正反運動學一致
+const [MILL,ARM]=eval('(()=>{'+src.slice(src.indexOf('const cumul='),src.indexOf('function cncView'))+src.slice(src.indexOf('const ARM='),src.indexOf('function armView'))+';return[MILL,ARM]})()');
+for(const d of[2,6,16]){const m=MILL.plan(d),[x,y,w,g]=MILL.pk;let p=MILL.at(0,d);for(let t=.01;t<m.total;t+=.01){const s=MILL.at(t,d),q=s.q;a(Math.hypot(...q.map((v,i)=>v-p.q[i]))<(d<4?9:4),'CNC 跳動 '+d+' '+t);if(q[2]<MILL.top)a(q[0]>=x+m.r-1e-6&&q[0]<=x+w-m.r+1e-6&&q[1]>=y+m.r-1e-6&&q[1]<=y+g-m.r+1e-6,'出界');p=s}}
+{let p=ARM.at(0);for(let t=.01;t<ARM.total;t+=.01){const s=ARM.at(t);a(s.D<(ARM.L2+ARM.L3)*.97&&s.D>20,'臂展 '+t+' '+s.D);for(const j of['j1','j2','j3'])a(Math.abs(s[j]-p[j])<.06,'關節跳動 '+j+t);const u=s.E[0]+ARM.L3*Math.cos(s.j3),z=s.E[1]+ARM.L3*Math.sin(s.j3);a(Math.abs(u-s.u)<1e-6&&Math.abs(z-s.W[2])<1e-6);a(s.W.every((v,i)=>Math.abs(v-s.tip[i]-s.N[i]*ARM.tl)<1e-6));p=s}}
 console.log('animation ok');
